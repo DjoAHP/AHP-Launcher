@@ -131,11 +131,11 @@ Valeurs à 1920 px de large. Toutes les dimensions de carte utilisent `clamp()` 
 
 | Élément | Valeur |
 |---|---|
-| Barre de titre | hauteur 48 px ; ligne basse 1 px soft |
-| Logo AHP | 28 × 28 px, marge gauche 8 px |
-| Mot « AHP » | 28 px / Syne 700, espace 18 px après le logo |
-| Cellule engrenage | 56 px de large, 2 traits verticaux 1 px soft, icône 24 px |
-| Contrôles fenêtre | 3 boutons de 38 × 48 px, glyphes ~15 px d'encre (trait 2 px), marge droite 12 px |
+| Barre de titre | hauteur 38 px ; ligne basse 1 px soft |
+| Logo AHP | 22 × 22 px, marge gauche 6 px |
+| Mot « AHP » | 22 px / Syne 700, espace 14 px après le logo |
+| Cellule engrenage | 44 px de large, 2 traits verticaux 1 px soft, icône 20 px |
+| Contrôles fenêtre | 3 boutons de 30 × 38 px, glyphes ~12 px d'encre (trait 2 px), marge droite 12 px |
 | Contenu | padding 40 px (haut, gauche, droite) |
 | Grille | gap 24 px ; 4 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
 | Carte | ≈ 425 × 300 px, bordure 1 px soft, rayon 12 px |

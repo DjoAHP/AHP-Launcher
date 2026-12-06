@@ -13,19 +13,19 @@ interface TitleBarProps {
 export function TitleBar({ onOpenSettings }: TitleBarProps) {
   return (
     <header
-      className="flex h-[48px] shrink-0 items-center border-b border-soft"
+      className="flex h-[38px] shrink-0 items-center border-b border-soft"
       data-tauri-drag-region
     >
-      <div className="flex items-center gap-[18px] pl-[8px]">
+      <div className="flex items-center gap-[14px] pl-[6px]">
         <img
           alt=""
-          className="size-[28px] select-none"
+          className="size-[22px] select-none"
           data-tauri-drag-region
           draggable={false}
           src={AHP_LOGO}
         />
         <span
-          className="font-logo text-[28px] font-bold leading-none tracking-[0.02em] text-strong select-none"
+          className="font-logo text-[22px] font-bold leading-none tracking-[0.02em] text-strong select-none"
           data-tauri-drag-region
         >
           AHP
@@ -35,11 +35,11 @@ export function TitleBar({ onOpenSettings }: TitleBarProps) {
       <div className="ml-auto flex h-full items-center pr-3">
         <button
           aria-label="Ouvrir les paramètres"
-          className="grid h-full w-[56px] place-items-center border-l border-r border-soft transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
+          className="grid h-full w-[44px] place-items-center border-l border-r border-soft transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
           onClick={onOpenSettings}
           type="button"
         >
-          <GearIcon className="size-6 text-strong" />
+          <GearIcon className="size-5 text-strong" />
         </button>
 
         <div className="flex h-full items-center">
