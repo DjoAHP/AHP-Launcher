@@ -1,6 +1,7 @@
 mod asset;
 mod error;
 mod manifest;
+mod registry;
 mod settings;
 mod version;
 
