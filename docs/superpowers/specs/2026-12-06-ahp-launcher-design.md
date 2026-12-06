@@ -249,7 +249,7 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
 
 ## 6. Manifeste
 
-`src-tauri/resources/apps.json`, embarqué via `bundle.resources`.
+`src-tauri/resources/apps.json`, embarqué à la compilation via `include_str!` (aucune résolution de chemin au runtime, donc pas d'entrée `bundle.resources`).
 
 ```json
 {
@@ -341,6 +341,7 @@ export interface Catalog {
   apps: AppInfo[];
   checkedAt: string | null; // ISO 8601
   fromCache: boolean;
+  warning: string | null; // raison du repli sur cache, null si tout est frais
 }
 
 export interface Settings {
