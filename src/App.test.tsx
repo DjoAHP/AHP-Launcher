@@ -1,0 +1,97 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const api = vi.hoisted(() => ({
+  getCatalog: vi.fn(),
+  refreshVersions: vi.fn(),
+  installApp: vi.fn(),
+  onInstallProgress: vi.fn(),
+}));
+
+vi.mock("./services/launcher", () => ({
+  launcher: {
+    getCatalog: api.getCatalog,
+    refreshVersions: api.refreshVersions,
+    installApp: api.installApp,
+    launchApp: vi.fn().mockResolvedValue(undefined),
+    openRepo: vi.fn().mockResolvedValue(undefined),
+    onInstallProgress: api.onInstallProgress,
+    getSettings: vi.fn().mockResolvedValue({ downloadDir: "C:\\Downloads" }),
+    getLauncherVersion: vi.fn().mockResolvedValue("0.1.0"),
+    pickDownloadDir: vi.fn().mockResolvedValue(null),
+    setDownloadDir: vi.fn().mockResolvedValue({ downloadDir: "C:\\Downloads" }),
+    openDownloadDir: vi.fn().mockResolvedValue(undefined),
+    clearDownloads: vi.fn().mockResolvedValue(undefined),
+  },
+  messageOf: (error: unknown) => String(error),
+  windowControls: {
+    minimize: vi.fn().mockResolvedValue(undefined),
+    toggleMaximize: vi.fn().mockResolvedValue(undefined),
+    close: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
+import App from "./App";
+
+beforeEach(() => {
+  api.getCatalog.mockReset().mockResolvedValue({
+    apps: [
+      {
+        slug: "screencapt",
+        namePrefix: "Screen",
+        nameSuffix: "Capt",
+        description: "Logiciel de capture d'écran Windows. Édite et exporte.",
+        repoUrl: "https://github.com/DjoAHP/ScreenCapt",
+        latestVersion: "0.2.1",
+        installedVersion: null,
+        status: "not-installed",
+        executableFound: false,
+      },
+      {
+        slug: "vaultdev",
+        namePrefix: "Vault",
+        nameSuffix: "Dev",
+        description: "Coffre-fort local.",
+        repoUrl: "https://github.com/DjoAHP/VaultDev",
+        latestVersion: "1.2.0",
+        installedVersion: "1.2.0",
+        status: "installed",
+        executableFound: true,
+      },
+      {
+        slug: "tonelab",
+        namePrefix: "Tone",
+        nameSuffix: "Lab",
+        description: "Outils audio.",
+        repoUrl: "https://github.com/DjoAHP/tone-lab-electron",
+        latestVersion: "2.9.14",
+        installedVersion: "2.9.0",
+        status: "update-available",
+        executableFound: true,
+      },
+    ],
+    checkedAt: "2026-12-06T10:00:00Z",
+    fromCache: false,
+    warning: null,
+  });
+  api.onInstallProgress.mockReset().mockReturnValue(() => {});
+});
+
+describe("App", () => {
+  it("affiche les trois cartes avec leurs états", async () => {
+    render(<App />);
+    expect(await screen.findByRole("button", { name: "Télécharger ScreenCapt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lancer VaultDev" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mettre à jour ToneLab" })).toBeInTheDocument();
+    expect(screen.getByText("AHP")).toBeInTheDocument();
+  });
+
+  it("ouvre et ferme les paramètres", async () => {
+    render(<App />);
+    await waitFor(() => expect(api.getCatalog).toHaveBeenCalled());
+    const settingsButton = screen.getByRole("button", { name: "Ouvrir les paramètres" });
+    await userEvent.click(settingsButton);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+});
