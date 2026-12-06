@@ -859,6 +859,20 @@ export async function mockInstall(slug: string): Promise<InstallOutcome> {
 
 `src/services/launcher.ts` :
 
+> **Note (code livré).** Le bloc ci-dessous est la conception d'origine. Trois
+> écarts ont été corrigés en revue et sont dans `src/services/launcher.ts`, qui
+> fait foi :
+> - `onInstallProgress` renvoie son désabonnement de façon **synchrone** (le
+>   `Promise<() => void>` d'origine fuit sous StrictMode/HMR) ;
+> - `isTauri` (constante de module) est devenu `hasTauriInternals()`, exporté
+>   pour être testable ;
+> - `messageOf` durcit les cas `""` et `{ message: null }` (jamais de `"null"`
+>   à l'écran).
+>
+> De même, `src/services/mock.ts` a été durci (slug inconnu rejeté, stockage
+> corrompu filtré, dossier persistant, `?fail=`/`?cancel=`) et
+> `src/types/launcher.ts` expose l'union `AppSlug`.
+
 ```ts
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -886,7 +900,9 @@ export interface LauncherApi {
   openDownloadDir(): Promise<void>;
   clearDownloads(): Promise<void>;
   getLauncherVersion(): Promise<string>;
-  onInstallProgress(handler: (progress: InstallProgress) => void): Promise<() => void>;
+  // Renvoie son désabonnement de façon SYNCHRONE (voir la note et le bloc
+  // ci-dessous : un `Promise<() => void>` fuit sous StrictMode/HMR).
+  onInstallProgress(handler: (progress: InstallProgress) => void): () => void;
 }
 
 export const launcher: LauncherApi = {
@@ -967,11 +983,35 @@ export const launcher: LauncherApi = {
     return invoke<string>("get_launcher_version");
   },
 
-  async onInstallProgress(handler) {
-    if (!isTauri) {
+  onInstallProgress(handler) {
+    // Mode mock : le désabonnement est déjà synchrone, on le branche
+    // directement (passer par une promesse livrerait le 1er événement).
+    if (!hasTauriInternals()) {
       return mockListen(handler);
     }
-    return listen<InstallProgress>("install://progress", (event) => handler(event.payload));
+
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    const ready = listen<InstallProgress>("install://progress", (event) => handler(event.payload));
+
+    void ready.then(
+      (dispose) => {
+        if (cancelled) {
+          dispose();
+          return;
+        }
+        stop = dispose;
+      },
+      (error: unknown) => {
+        console.error("Abonnement aux progressions impossible :", messageOf(error));
+        cancelled = true;
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
   },
 };
 
@@ -983,10 +1023,13 @@ export const windowControls = {
 
 export function messageOf(error: unknown): string {
   if (typeof error === "string") {
-    return error;
+    return error.trim() === "" ? "Une erreur inattendue est survenue." : error;
   }
   if (error && typeof error === "object" && "message" in error) {
-    return String((error as { message: unknown }).message);
+    const message = (error as { message: unknown }).message;
+    if (typeof message === "string" && message.trim() !== "") {
+      return message;
+    }
   }
   return "Une erreur inattendue est survenue.";
 }
@@ -1521,7 +1564,7 @@ beforeEach(() => {
   api.launchApp.mockReset().mockResolvedValue(undefined);
   api.openRepo.mockReset().mockResolvedValue(undefined);
   api.onInstallProgress.mockReset().mockImplementation(
-    async (handler: (progress: InstallProgress) => void) => {
+    (handler: (progress: InstallProgress) => void) => {
       api.handlers.add(handler);
       return () => api.handlers.delete(handler);
     },
@@ -1653,20 +1696,16 @@ export function useCatalog(): CatalogHook {
     void load(false);
   }, [load]);
 
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    void launcher.onInstallProgress((progress: InstallProgress) => {
-      setRuntimes((previous) => ({
-        ...previous,
-        [progress.slug]: { phase: progress.phase, percent: progress.percent, message: null },
-      }));
-    }).then((stop) => {
-      unlisten = stop;
-    });
-    return () => {
-      unlisten?.();
-    };
-  }, []);
+  useEffect(
+    () =>
+      launcher.onInstallProgress((progress: InstallProgress) => {
+        setRuntimes((previous) => ({
+          ...previous,
+          [progress.slug]: { phase: progress.phase, percent: progress.percent, message: null },
+        }));
+      }),
+    [],
+  );
 
   const install = useCallback(
     async (slug: string) => {
@@ -2203,7 +2242,7 @@ beforeEach(() => {
     fromCache: false,
     warning: null,
   });
-  api.onInstallProgress.mockReset().mockResolvedValue(() => {});
+  api.onInstallProgress.mockReset().mockReturnValue(() => {});
 });
 
 describe("App", () => {
