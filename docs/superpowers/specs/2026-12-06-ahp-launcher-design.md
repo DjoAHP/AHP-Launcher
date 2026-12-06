@@ -304,7 +304,7 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
       "slug": "logassist",
       "namePrefix": "Log",
       "nameSuffix": "Assist",
-      "description": "Application desktop Windows d'assistance et de diagnostic des journaux.",
+      "description": "LogAssist est un assistant IA de bureau pour Windows conçu pour apprendre des logiciels. Il combine conversations persistées, fournisseurs LLM configurables et accès Web contrôlé via MCP (galerie de serveurs importables, TinyFish intégré).",
       "repo": "DjoAHP/LogAssist",
       "assetPatterns": ["*_x64_en-US.msi"],
       "detect": { "displayName": "LogAssist" },
