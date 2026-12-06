@@ -131,19 +131,19 @@ Valeurs à 1920 px de large. Toutes les dimensions de carte utilisent `clamp()` 
 
 | Élément | Valeur |
 |---|---|
-| Barre de titre | hauteur 38 px ; ligne basse 1 px soft |
+| Barre de titre | hauteur 38 px ; ligne basse 1 px `soft` à 60 % d'opacité |
 | Logo AHP | 22 × 22 px, marge gauche 6 px |
 | Mot « AHP » | 22 px / Syne 700, espace 14 px après le logo |
-| Cellule engrenage | 44 px de large, 2 traits verticaux 1 px soft, icône 20 px |
+| Cellule engrenage | 44 px de large, 2 traits verticaux 1 px `soft` à 60 %, icône 20 px |
 | Contrôles fenêtre | 3 boutons de 30 × 38 px, glyphes ~12 px d'encre (trait 2 px), marge droite 12 px |
 | Contenu | padding 40 px (haut, gauche, droite) |
 | Grille | gap 24 px ; 4 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
 | Carte | ≈ 425 × 300 px, bordure 1 px soft, rayon 12 px |
-| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px |
+| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px à gauche, icône GitHub 28 px (soft, 70 %) à droite |
 | Corps | padding 16 px haut / 22 px gauche / 14 px droite, tuile ≤ 54 px, gap ≤ 21 px |
 | Nom | ≤ 24 px, interligne 1,25 |
 | Description | ≤ 18 px, interligne 1,25, marge haute 8 px, max 3 lignes (`line-clamp`) |
-| Pied | padding 14 px, bouton 42 px de haut (bordure 2 px), GitHub 40 px, gap ≤ 21 px |
+| Pied | colonne : « Installé vX » (14 px soft) au-dessus du bouton ; bouton 42 px de haut, pleine largeur, bordure 2 px |
 | Étiquette bouton | ≤ 18 px monospace |
 
 ### 4.3 Comportement responsive
@@ -205,14 +205,14 @@ Structure :
 
 ```
 article.app-card
-├─ header      → version (accent) + « Installé vX » (soft, 18px, droite)
+├─ header      → version (accent) + icône GitHub discrète (soft, opacité 70 %) à droite
 ├─ div.body    → tuile logo · (nom en 2 parties + description)
-└─ footer      → bouton (flex 1) + lien GitHub
+└─ footer      → « Installé vX » (soft, 14px) au-dessus du bouton pleine largeur
 ```
 
 États, calculés côté Rust puis affichés tels quels :
 
-| État | Version en en-tête | Texte secondaire | Bouton | Action |
+| État | Version en en-tête | Pied (au-dessus du bouton) | Bouton | Action |
 |---|---|---|---|---|
 | `loading` | `—` | — | `Chargement…` désactivé | — |
 | `not-installed` | dernière release | — | `Télécharger` | `install_app` |

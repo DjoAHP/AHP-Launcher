@@ -66,9 +66,7 @@ export function AppCard({ app, loading, runtime, onInstall, onLaunch, onOpenRepo
         <span className="font-sans font-light leading-none text-accent text-[clamp(16px,5.51cqw,24px)]">
           v{app.latestVersion ?? "—"}
         </span>
-        {app.installedVersion ? (
-          <span className="text-[14px] leading-none text-soft">Installé v{app.installedVersion}</span>
-        ) : null}
+        <GithubLink appName={name} disabled={isBusy} onClick={onOpenRepo} />
       </header>
 
       <div className="flex flex-1 gap-[clamp(15px,4.8cqw,21px)] px-[clamp(15px,5.2cqw,22px)] pt-4">
@@ -92,14 +90,16 @@ export function AppCard({ app, loading, runtime, onInstall, onLaunch, onOpenRepo
         </div>
       </div>
 
-      <div className="flex items-center gap-[clamp(15px,4.8cqw,21px)] px-[14px] pb-[14px]">
+      <div className="flex flex-col gap-2 px-[14px] pb-[14px]">
+        {app.installedVersion ? (
+          <span className="text-[14px] leading-none text-soft">Installé v{app.installedVersion}</span>
+        ) : null}
         <DownloadButton
           ariaLabel={button.ariaLabel}
           disabled={button.disabled || isBusy}
           label={button.label}
           onClick={handleAction}
         />
-        <GithubLink appName={name} disabled={isBusy} onClick={onOpenRepo} />
       </div>
 
       {runtime.phase === "downloading" ? (

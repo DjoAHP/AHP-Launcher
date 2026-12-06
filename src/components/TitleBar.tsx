@@ -13,7 +13,7 @@ interface TitleBarProps {
 export function TitleBar({ onOpenSettings }: TitleBarProps) {
   return (
     <header
-      className="flex h-[38px] shrink-0 items-center border-b border-soft"
+      className="flex h-[38px] shrink-0 items-center border-b border-soft/60"
       data-tauri-drag-region
     >
       <div className="flex items-center gap-[14px] pl-[6px]">
@@ -35,7 +35,7 @@ export function TitleBar({ onOpenSettings }: TitleBarProps) {
       <div className="ml-auto flex h-full items-center pr-3">
         <button
           aria-label="Ouvrir les paramètres"
-          className="grid h-full w-[44px] place-items-center border-l border-r border-soft transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
+          className="grid h-full w-[44px] place-items-center border-l border-r border-soft/60 transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
           onClick={onOpenSettings}
           type="button"
         >
