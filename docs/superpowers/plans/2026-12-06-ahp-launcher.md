@@ -2499,13 +2499,31 @@ git commit -m "chore: socle Tauri v2, configuration fenêtre et capacités minim
 ```rust
 use semver::Version;
 
+/// Normalise une version brute : tag GitHub (`v1.2.0`) ou `DisplayVersion` du
+/// registre Windows.
+///
+/// Deux pièges réels, tous deux alignés sur `src/lib/versions.ts` :
+/// - le registre MSI/WiX écrit souvent quatre segments (`1.0.0.0`), or
+///   `semver` n'en accepte que trois : on tronque le surplus, sinon toute
+///   application installée serait détectée comme « non installée » ;
+/// - on ignore le suffixe pré-release (`1.0.0-rc.1` == `1.0.0`) et on complète
+///   les segments manquants (`1.2` == `1.2.0`), comme l'UI.
 pub fn normalize(raw: &str) -> Option<Version> {
     let trimmed = raw.trim();
     let without_prefix = trimmed
         .strip_prefix('v')
         .or_else(|| trimmed.strip_prefix('V'))
         .unwrap_or(trimmed);
-    Version::parse(without_prefix).ok()
+    let core = without_prefix
+        .split(['-', '+'])
+        .next()
+        .unwrap_or(without_prefix);
+    let mut parts: Vec<&str> = core.split('.').collect();
+    parts.truncate(3);
+    while parts.len() < 3 {
+        parts.push("0");
+    }
+    Version::parse(&parts.join(".")).ok()
 }
 
 pub fn is_newer(installed: Option<&Version>, latest: Option<&Version>) -> bool {
@@ -2524,6 +2542,18 @@ mod tests {
         assert_eq!(normalize("v1.2.0").unwrap().to_string(), "1.2.0");
         assert_eq!(normalize(" 2.9.14 ").unwrap().to_string(), "2.9.14");
         assert_eq!(normalize("V0.2.1").unwrap().to_string(), "0.2.1");
+    }
+
+    #[test]
+    fn normalizes_registry_four_segment_versions() {
+        assert_eq!(normalize("1.0.0.0").unwrap().to_string(), "1.0.0");
+        assert_eq!(normalize("0.2.1.0").unwrap().to_string(), "0.2.1");
+        assert_eq!(normalize("1.2").unwrap().to_string(), "1.2.0");
+    }
+
+    #[test]
+    fn ignores_prerelease_suffixes() {
+        assert_eq!(normalize("1.0.0-rc.1").unwrap().to_string(), "1.0.0");
     }
 
     #[test]
@@ -2764,7 +2794,7 @@ cargo test
 cargo fmt --check
 ```
 
-Expected: 10 tests PASS (3 version, 5 asset, 2 error), aucun avertissement de format.
+Expected: 12 tests PASS (5 version, 5 asset, 2 error), aucun avertissement de format.
 
 - [ ] **Step 6: Commit**
 
