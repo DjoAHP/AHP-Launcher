@@ -161,6 +161,7 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
+    passWithNoTests: true,
   },
 });
 ```
@@ -265,6 +266,8 @@ Installer les types Node : `npm install -D @types/node`.
   /* Verrouille la palette : une cinquième couleur ne doit pas pouvoir compiler. */
   --color-*: initial;
   --shadow-*: initial;
+  /* Spec §4.1 : transition du survol en 120 ms (Tailwind vaut 150 ms). */
+  --default-transition-duration: 120ms;
   --color-bg: var(--bg);
   --color-strong: var(--text-strong);
   --color-soft: var(--text-soft);
@@ -454,10 +457,10 @@ export function MinimizeIcon({ className }: { className?: string }) {
       fill="none"
       stroke="currentColor"
       strokeLinecap="square"
-      strokeWidth={1.6}
+      strokeWidth={2.4}
       viewBox="0 0 24 24"
     >
-      <path d="M5 12h14" />
+      <path d="M1.5 12h21" />
     </svg>
   );
 }
@@ -473,10 +476,10 @@ export function MaximizeIcon({ className }: { className?: string }) {
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.6}
+      strokeWidth={2.4}
       viewBox="0 0 24 24"
     >
-      <rect height="15" width="15" x="4.5" y="4.5" />
+      <rect height="20" width="20" x="2" y="2" />
     </svg>
   );
 }
@@ -493,10 +496,10 @@ export function CloseIcon({ className }: { className?: string }) {
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
-      strokeWidth={1.6}
+      strokeWidth={2.4}
       viewBox="0 0 24 24"
     >
-      <path d="M6 6l12 12M18 6L6 18" />
+      <path d="M1.7 1.7l20.6 20.6M22.3 1.7L1.7 22.3" />
     </svg>
   );
 }
@@ -531,7 +534,7 @@ export function WindowButton({ label, onClick, children }: WindowButtonProps) {
   return (
     <button
       aria-label={label}
-      className="grid h-full w-11 place-items-center text-strong transition-[filter] hover:brightness-[1.15]"
+      className="grid h-full w-11 place-items-center text-strong transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
       onClick={onClick}
       type="button"
     >
@@ -1078,12 +1081,11 @@ interface TitleBarProps {
 
 export function TitleBar({ onOpenSettings }: TitleBarProps) {
   return (
-    <header className="flex h-[60px] shrink-0 items-center border-b border-soft">
-      <div
-        className="flex items-center gap-[26px] pl-[11px]"
-        data-tauri-drag-region
-        onDoubleClick={() => void windowControls.toggleMaximize()}
-      >
+    <header
+      className="flex h-[60px] shrink-0 items-center border-b border-soft"
+      data-tauri-drag-region
+    >
+      <div className="flex items-center gap-[26px] pl-[11px]">
         <img
           alt=""
           className="size-[37px] select-none"
@@ -1099,17 +1101,17 @@ export function TitleBar({ onOpenSettings }: TitleBarProps) {
         </span>
       </div>
 
-      <div className="ml-auto flex h-full items-center">
+      <div className="ml-auto flex h-full items-center pr-3">
         <button
           aria-label="Ouvrir les paramètres"
-          className="grid h-full w-[74px] place-items-center border-x border-soft transition-[filter] hover:brightness-[1.15]"
+          className="grid h-full w-[74px] place-items-center border-l border-soft transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
           onClick={onOpenSettings}
           type="button"
         >
           <GearIcon className="size-8 text-strong" />
         </button>
 
-        <div className="flex h-full items-center gap-1 px-3">
+        <div className="flex h-full items-center">
           <WindowButton label="Réduire" onClick={() => void windowControls.minimize()}>
             <MinimizeIcon />
           </WindowButton>

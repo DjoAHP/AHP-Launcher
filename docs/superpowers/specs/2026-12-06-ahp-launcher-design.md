@@ -124,7 +124,7 @@ Valeurs à 1920 px de large (carte de 581 px). Toutes les dimensions de carte ut
 | Logo AHP | 37 × 37 px, marge gauche 11 px |
 | Mot « AHP » | 40 px / 600, espace 26 px après le logo |
 | Cellule engrenage | 74 px de large, 2 traits verticaux 1 px soft, icône 32 px |
-| Contrôles fenêtre | 3 boutons de 48 × 60 px, icônes 20 px, marge droite 12 px |
+| Contrôles fenêtre | 3 boutons de 44 × 60 px, glyphes ~19 px d'encre (trait 2 px), marge droite 12 px |
 | Contenu | padding 64 px (haut, gauche, droite) |
 | Grille | gap 32 px ; 3 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
 | Carte | 581 × 360 px, bordure 1 px soft, rayon 12 px |
@@ -161,7 +161,7 @@ La carte est un conteneur CSS (`container-type: inline-size`). Les tailles inter
 | Produit | `AHP Launcher` |
 | Icône d'application | Générée depuis `design/logos/ahp_logo.svg` via `npx tauri icon` (PNG + `.ico` dans `src-tauri/icons/`) |
 
-La barre de titre est la zone de drag (`data-tauri-drag-region`) sur ses éléments non interactifs ; un double-clic bascule l'agrandissement. Les enfants interactifs (logo cliquable : non, engrenage, boutons) n'héritent pas du drag.
+La barre de titre est la zone de drag (`data-tauri-drag-region`) sur ses éléments non interactifs ; un double-clic bascule l'agrandissement. Le double-clic est traité **nativement par Tauri** (`internal_toggle_maximize` sur `e.detail === 2`) : aucun handler React ne doit être ajouté, sinon deux basculements s'annulent. L'attribut nu n'agit que sur les clics **directs** sur l'élément porteur : il est donc posé sur le `<header>` lui-même (et sur le logo et le mot « AHP »), sinon la zone vide de la barre ne se déplace pas. Les enfants interactifs (engrenage, boutons) bloquent le drag.
 
 ---
 
