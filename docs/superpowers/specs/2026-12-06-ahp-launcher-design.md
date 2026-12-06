@@ -457,9 +457,9 @@ Appels séquentiels, un par app : 3 requêtes par rafraîchissement, très en de
 
 Ordre de résolution de l'exécutable :
 
-1. `DisplayIcon` (retirer `,0` et guillemets) si le fichier existe.
+1. `DisplayIcon` (retirer `,0` et guillemets) si le fichier existe **et** a l'extension `.exe`. Un `DisplayIcon` en `.ico` (fréquent pour les installeurs Electron/NSIS) est ignoré : il produirait sinon une boîte « Ouvrir avec… ». Vérifié par un test de régression.
 2. `InstallLocation` + `executable` du manifeste.
-3. `InstallLocation` + scan du premier `.exe` correspondant au nom de l'app.
+3. `InstallLocation` + scan : un `.exe` dont le nom **commence par le nom de l'app** (`ToneLab-v2.9.14.exe` pour `ToneLab`) est préféré ; le désinstalleur (`unins*.exe`, `*uninstall*`) et `Update.exe` sont **exclus**. À défaut, premier `.exe` restant.
 4. `%ProgramFiles%\{nom}\{executable}` puis `%ProgramFiles(x86)%\{nom}\{executable}`.
 
 Aucun résultat → `EXE_NOT_FOUND` avec le message « Lance l'application depuis le menu Démarrer ». Le launcher ne devine jamais un chemin arbitraire.

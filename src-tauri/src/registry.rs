@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use semver::Version;
 
@@ -97,12 +97,23 @@ pub fn find_installed(_wanted: &str) -> Option<InstalledApp> {
     None
 }
 
+/// Un exécutable Windows se reconnaît à son extension `.exe`. `DisplayIcon`
+/// pointe fréquemment vers l'**icône** (`*.ico`) : c'est cette vérification qui
+/// l'écarte, faute de quoi on tenterait d'« ouvrir » le `.ico` dans le shell.
+fn is_executable(path: &Path) -> bool {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .map(|extension| extension.eq_ignore_ascii_case("exe"))
+        .unwrap_or(false)
+}
+
 pub fn resolve_executable(app: &AppConfig, installed: &InstalledApp) -> Option<PathBuf> {
     if let Some(icon) = &installed.display_icon {
         let raw = icon.to_string_lossy();
         let first = raw.split(',').next().unwrap_or("").trim().trim_matches('"');
         let candidate = PathBuf::from(first);
-        if candidate.is_file() {
+        // `DisplayIcon` vaut souvent `...\app.ico` : on n'accepte que `.exe`.
+        if candidate.is_file() && is_executable(&candidate) {
             return Some(candidate);
         }
     }
@@ -113,16 +124,35 @@ pub fn resolve_executable(app: &AppConfig, installed: &InstalledApp) -> Option<P
             return Some(direct);
         }
         if let Ok(entries) = std::fs::read_dir(location) {
+            let wanted = app.display_name().to_lowercase();
+            let mut fallback: Option<PathBuf> = None;
             for entry in entries.flatten() {
                 let path = entry.path();
-                let is_exe = path
-                    .extension()
-                    .and_then(|extension| extension.to_str())
-                    .map(|extension| extension.eq_ignore_ascii_case("exe"))
-                    .unwrap_or(false);
-                if is_exe {
+                if !is_executable(&path) {
+                    continue;
+                }
+                let name = path
+                    .file_name()
+                    .and_then(|value| value.to_str())
+                    .unwrap_or("")
+                    .to_lowercase();
+                // Binaires de service : jamais l'application elle-même.
+                if name == "update.exe" || name.starts_with("unins") || name.contains("uninstall")
+                {
+                    continue;
+                }
+                // Priorité à l'exécutable nommé d'après l'app : certains
+                // installeurs (Electron/Squirrel, ex. ToneLab) y insèrent la
+                // version — `ToneLab-v2.9.14.exe` — donc un nom fixe ne suffit pas.
+                if !wanted.is_empty() && name.starts_with(&wanted) {
                     return Some(path);
                 }
+                if fallback.is_none() {
+                    fallback = Some(path);
+                }
+            }
+            if let Some(path) = fallback {
+                return Some(path);
             }
         }
     }
@@ -168,6 +198,60 @@ mod tests {
         assert_eq!(matches_display_name("  screencapt  ", "ScreenCapt"), 2);
         assert_eq!(matches_display_name("ScreenCapt 0.2.1", "ScreenCapt"), 1);
         assert_eq!(matches_display_name("VaultDev", "ScreenCapt"), 0);
+    }
+
+    #[test]
+    fn ignores_non_executable_display_icon() {
+        // Reproduit le bug réel : un installeur (Electron/NSIS, comme ToneLab)
+        // enregistre un `DisplayIcon` en `.ico`. Ce fichier ne doit JAMAIS être
+        // lancé ; l'exécutable se trouve via `InstallLocation`.
+        let dir = std::env::temp_dir().join("ahp-launcher-ico-regression");
+        std::fs::create_dir_all(&dir).unwrap();
+        let icon = dir.join("ToneLab.ico");
+        std::fs::write(&icon, b"icone").unwrap();
+        let exe = dir.join("ScreenCapt.exe");
+        std::fs::write(&exe, b"stub").unwrap();
+
+        let installed = InstalledApp {
+            version: None,
+            display_icon: Some(PathBuf::from(format!("{},0", icon.display()))),
+            install_location: Some(dir.clone()),
+        };
+
+        // Sans la garde `.exe`, ceci renverrait `ToneLab.ico` → boîte de
+        // dialogue Windows « Ouvrir avec… ».
+        assert_eq!(resolve_executable(&sample_app(), &installed), Some(exe));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn prefers_named_executable_and_skips_updaters() {
+        // Installeur type Electron/Squirrel : l'exécutable porte la version
+        // (`ScreenCapt-v9.9.9.exe`) et le dossier contient aussi `Update.exe`
+        // et le désinstalleur. Le scan doit choisir l'application, pas un
+        // binaire de service — et ce quel que soit l'ordre du dossier.
+        let dir = std::env::temp_dir().join("ahp-launcher-named-exe");
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in [
+            "Update.exe",
+            "Uninstall ScreenCapt.exe",
+            "ScreenCapt-v9.9.9.exe",
+            "unins000.exe",
+        ] {
+            std::fs::write(dir.join(name), b"stub").unwrap();
+        }
+
+        let installed = InstalledApp {
+            version: None,
+            display_icon: None,
+            install_location: Some(dir.clone()),
+        };
+
+        assert_eq!(
+            resolve_executable(&sample_app(), &installed),
+            Some(dir.join("ScreenCapt-v9.9.9.exe"))
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
