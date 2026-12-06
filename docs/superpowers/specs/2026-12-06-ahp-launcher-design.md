@@ -133,7 +133,7 @@ Valeurs à 1920 px de large. Toutes les dimensions de carte utilisent `clamp()` 
 |---|---|
 | Barre de titre | hauteur 38 px ; ligne basse 1 px `soft` à 60 % d'opacité |
 | Logo AHP | 22 × 22 px, marge gauche 6 px |
-| Mot « AHP » | 22 px / Syne 700, espace 14 px après le logo |
+| Marque « AHP Launcher » | « AHP » 22 px / Syne 700 (strong) suivi de « Launcher » 13 px soft, écart 6 px ; espace 14 px après le logo |
 | Cellule engrenage | 44 px de large, 2 traits verticaux 1 px `soft` à 60 %, icône 20 px |
 | Contrôles fenêtre | 3 boutons de 30 × 38 px, glyphes ~12 px d'encre (trait 2 px), marge droite 12 px |
 | Contenu | padding 40 px (haut, gauche, droite) |
@@ -232,7 +232,7 @@ Règles :
 
 ### 5.3 Barre de titre
 
-- Logo + « AHP » à gauche.
+- Logo + marque « AHP » (Syne 700) suivi de « Launcher » (gris, 13 px) à gauche.
 - Engrenage dans une cellule encadrée : ouvre le panneau Paramètres.
 - Réduire / Agrandir / Fermer : commandes Tauri réelles, `aria-label` explicites.
 - Double-clic sur une zone de drag : `toggleMaximize`.

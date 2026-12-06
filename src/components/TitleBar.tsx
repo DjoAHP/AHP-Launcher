@@ -24,12 +24,20 @@ export function TitleBar({ onOpenSettings }: TitleBarProps) {
           draggable={false}
           src={AHP_LOGO}
         />
-        <span
-          className="font-logo text-[22px] font-bold leading-none tracking-[0.02em] text-strong select-none"
-          data-tauri-drag-region
-        >
-          AHP
-        </span>
+        <div className="flex items-baseline gap-[6px]">
+          <span
+            className="font-logo text-[22px] font-bold leading-none tracking-[0.02em] text-strong select-none"
+            data-tauri-drag-region
+          >
+            AHP
+          </span>
+          <span
+            className="text-[13px] font-light leading-none text-soft select-none"
+            data-tauri-drag-region
+          >
+            Launcher
+          </span>
+        </div>
       </div>
 
       <div className="ml-auto flex h-full items-center pr-3">
