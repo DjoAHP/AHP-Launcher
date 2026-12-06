@@ -589,7 +589,7 @@ git commit -m "feat: logos, icônes de barre de titre et bouton de fenêtre"
       "nameSuffix": "Dev",
       "description": "Coffre-fort local pour clés API et tokens de développeur. Application desktop Windows.",
       "repo": "DjoAHP/VaultDev",
-      "assetPatterns": ["*_x64-setup.exe", "*_x64_en-US.msi"],
+      "assetPatterns": ["*_x64_en-US.msi", "*_x64-setup.exe"],
       "detect": { "displayName": "VaultDev" },
       "executable": "VaultDev.exe"
     },

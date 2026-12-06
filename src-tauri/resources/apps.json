@@ -18,7 +18,7 @@
       "description": "Coffre-fort local pour clés API et tokens de développeur. Application desktop Windows.",
       "descriptionLong": "Coffre-fort local pour clés API et secrets de développement, en desktop Windows (Tauri 2 + React 19 + TypeScript). Base SQLite entièrement chiffrée (SQLCipher, AES-256) : aucune donnée en clair sur disque, clé du coffre protégée par mot de passe (Argon2id) ou par DPAPI Windows.",
       "repo": "DjoAHP/VaultDev",
-      "assetPatterns": ["*_x64-setup.exe", "*_x64_en-US.msi"],
+      "assetPatterns": ["*_x64_en-US.msi", "*_x64-setup.exe"],
       "detect": { "displayName": "VaultDev" },
       "executable": "VaultDev.exe"
     },
