@@ -1713,14 +1713,17 @@ export function useCatalog(): CatalogHook {
         ...previous,
         [slug]: { phase: "downloading", percent: 0, message: null },
       }));
+      // La bannière d'échec doit être reposée APRÈS `load` : `load` remet la
+      // bannière à `next.warning ?? null` dans son `finally`, donc la poser
+      // dans le `catch` la ferait effacer juste après.
+      let failure: string | null = null;
       try {
         await launcher.installApp(slug);
       } catch (error) {
-        const message = messageOf(error);
-        setBanner(message);
+        failure = messageOf(error);
         setRuntimes((previous) => ({
           ...previous,
-          [slug]: { phase: "idle", percent: 0, message },
+          [slug]: { phase: "idle", percent: 0, message: failure },
         }));
       } finally {
         await load(false);
@@ -1728,6 +1731,9 @@ export function useCatalog(): CatalogHook {
           ...previous,
           [slug]: { phase: "idle", percent: 0, message: previous[slug]?.message ?? null },
         }));
+      }
+      if (failure !== null) {
+        setBanner(failure);
       }
     },
     [load],
