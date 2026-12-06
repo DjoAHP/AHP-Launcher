@@ -138,8 +138,8 @@ Valeurs à 1920 px de large. Toutes les dimensions de carte utilisent `clamp()` 
 | Contrôles fenêtre | 3 boutons de 30 × 38 px, glyphes ~12 px d'encre (trait 2 px), marge droite 12 px |
 | Contenu | padding 40 px (haut, gauche, droite) |
 | Grille | gap 24 px ; 4 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
-| Carte | ≈ 425 × 300 px, bordure 1 px soft, rayon 12 px |
-| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px à gauche, icône GitHub 28 px (soft, 70 %) à droite |
+| Carte | ≈ 425 × 284 px, bordure 1 px soft, rayon 12 px |
+| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px à gauche, icône GitHub 24 px (soft, 70 %) à droite |
 | Corps | padding 16 px haut / 22 px gauche / 14 px droite, tuile ≤ 54 px, gap ≤ 21 px |
 | Nom | ≤ 24 px, interligne 1,25 |
 | Description | ≤ 18 px, interligne 1,25, marge haute 8 px, max 3 lignes (`line-clamp`) |
@@ -155,7 +155,7 @@ La carte est un conteneur CSS (`container-type: inline-size`). Les tailles inter
 - tuile logo : `clamp(38px, 12.4cqw, 54px)`
 - padding et gap : `clamp(15px, 5.2cqw, 22px)` / `clamp(15px, 4.8cqw, 21px)`
 
-Un `cqw` étant relatif à la largeur de la carte, passer à 4 colonnes réduit les cartes **et** leur contenu typographique du même facteur : les valeurs ci-dessus redescendent donc automatiquement quand la fenêtre est étroite. La hauteur de carte est `300px` de 4 colonnes et plus, `min-height: 300px` en dessous : le pied reste collé en bas.
+Un `cqw` étant relatif à la largeur de la carte, passer à 4 colonnes réduit les cartes **et** leur contenu typographique du même facteur : les valeurs ci-dessus redescendent donc automatiquement quand la fenêtre est étroite. La hauteur de carte est `284px` de 4 colonnes et plus, `min-height: 284px` en dessous : le pied reste collé en bas.
 
 ### 4.4 Fenêtre
 

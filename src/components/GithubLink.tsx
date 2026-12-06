@@ -10,7 +10,7 @@ export function GithubLink({ appName, disabled, onClick }: GithubLinkProps) {
   return (
     <button
       aria-label={`Voir le dépôt GitHub de ${appName}`}
-      className="grid size-7 shrink-0 place-items-center text-soft opacity-70 transition-[filter] enabled:hover:brightness-[1.15] disabled:opacity-30"
+      className="grid size-6 shrink-0 place-items-center text-soft opacity-70 transition-[filter] enabled:hover:brightness-[1.15] disabled:opacity-30"
       disabled={disabled}
       onClick={onClick}
       type="button"

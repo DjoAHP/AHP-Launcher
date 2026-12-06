@@ -61,7 +61,7 @@ export function AppCard({ app, loading, runtime, onInstall, onLaunch, onOpenRepo
   }
 
   return (
-    <article className="@container relative flex min-h-[300px] flex-col rounded-xl border border-soft bg-bg min-[1100px]:h-[300px]">
+    <article className="@container relative flex min-h-[284px] flex-col rounded-xl border border-soft bg-bg min-[1100px]:h-[284px]">
       <header className="flex h-[52px] shrink-0 items-center justify-between gap-4 border-b border-soft px-4">
         <span className="font-sans font-light leading-none text-accent text-[clamp(16px,5.51cqw,24px)]">
           v{app.latestVersion ?? "—"}
