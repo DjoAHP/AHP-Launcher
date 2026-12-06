@@ -8,7 +8,7 @@ export function MaximizeIcon({ className }: { className?: string }) {
       strokeWidth={2.4}
       viewBox="0 0 24 24"
     >
-      <rect height="21" width="21" x="1.5" y="1.5" />
+      <rect height="20" width="20" x="2" y="2" />
     </svg>
   );
 }
