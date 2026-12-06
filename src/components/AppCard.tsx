@@ -61,38 +61,38 @@ export function AppCard({ app, loading, runtime, onInstall, onLaunch, onOpenRepo
   }
 
   return (
-    <article className="@container relative flex min-h-[360px] flex-col rounded-xl border border-soft bg-bg min-[1100px]:h-[360px]">
-      <header className="flex h-[68px] shrink-0 items-center justify-between gap-4 border-b border-soft px-6">
-        <span className="font-sans font-light leading-none text-accent text-[clamp(22px,5.51cqw,32px)]">
+    <article className="@container relative flex min-h-[300px] flex-col rounded-xl border border-soft bg-bg min-[1100px]:h-[300px]">
+      <header className="flex h-[52px] shrink-0 items-center justify-between gap-4 border-b border-soft px-4">
+        <span className="font-sans font-light leading-none text-accent text-[clamp(16px,5.51cqw,24px)]">
           v{app.latestVersion ?? "—"}
         </span>
         {app.installedVersion ? (
-          <span className="text-[18px] leading-none text-soft">Installé v{app.installedVersion}</span>
+          <span className="text-[14px] leading-none text-soft">Installé v{app.installedVersion}</span>
         ) : null}
       </header>
 
-      <div className="flex flex-1 gap-[clamp(20px,4.8cqw,28px)] px-[clamp(20px,5.2cqw,30px)] pt-6">
+      <div className="flex flex-1 gap-[clamp(15px,4.8cqw,21px)] px-[clamp(15px,5.2cqw,22px)] pt-4">
         <img
           alt=""
-          className="size-[clamp(52px,12.4cqw,72px)] shrink-0 select-none object-contain"
+          className="size-[clamp(38px,12.4cqw,54px)] shrink-0 select-none object-contain"
           draggable={false}
           src={logo}
         />
         <div className="min-w-0">
-          <h2 className="font-sans font-light leading-[1.25] text-strong text-[clamp(24px,5.51cqw,32px)]">
+          <h2 className="font-sans font-light leading-[1.25] text-strong text-[clamp(18px,5.51cqw,24px)]">
             {app.namePrefix}
             <span className="text-accent">{app.nameSuffix}</span>
           </h2>
-          <p className="mt-2 line-clamp-3 text-[clamp(17px,4.13cqw,24px)] font-light leading-[1.25] text-soft">
+          <p className="mt-2 line-clamp-3 text-[clamp(13px,4.13cqw,18px)] font-light leading-[1.25] text-soft">
             {app.description}
           </p>
           {runtime.message ? (
-            <p className="mt-2 text-[18px] leading-tight text-soft">{runtime.message}</p>
+            <p className="mt-2 text-[14px] leading-tight text-soft">{runtime.message}</p>
           ) : null}
         </div>
       </div>
 
-      <div className="flex items-center gap-[clamp(20px,4.8cqw,28px)] px-[18px] pb-[18px]">
+      <div className="flex items-center gap-[clamp(15px,4.8cqw,21px)] px-[14px] pb-[14px]">
         <DownloadButton
           ariaLabel={button.ariaLabel}
           disabled={button.disabled || isBusy}

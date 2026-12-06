@@ -7,13 +7,13 @@ interface StatusBannerProps {
 export function StatusBanner({ message, onRetry, onDismiss }: StatusBannerProps) {
   return (
     <div
-      className="mb-8 flex items-center justify-between gap-4 border border-soft px-4 py-3"
+      className="mb-6 flex items-center justify-between gap-4 border border-soft px-4 py-3"
       role="alert"
     >
-      <p className="text-[18px] leading-tight text-soft">{message}</p>
+      <p className="text-[14px] leading-tight text-soft">{message}</p>
       <div className="flex shrink-0 items-center gap-4">
         <button
-          className="text-[18px] leading-none text-strong underline underline-offset-4 transition-[filter] hover:brightness-[1.15]"
+          className="text-[14px] leading-none text-strong underline underline-offset-4 transition-[filter] hover:brightness-[1.15]"
           onClick={onRetry}
           type="button"
         >
@@ -21,11 +21,11 @@ export function StatusBanner({ message, onRetry, onDismiss }: StatusBannerProps)
         </button>
         <button
           aria-label="Masquer le message"
-          className="grid size-8 place-items-center text-strong transition-[filter] hover:brightness-[1.15]"
+          className="grid size-6 place-items-center text-strong transition-[filter] hover:brightness-[1.15]"
           onClick={onDismiss}
           type="button"
         >
-          <svg aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+          <svg aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
           </svg>
         </button>

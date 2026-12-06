@@ -24,7 +24,7 @@ export default function App() {
     <div className="flex h-full flex-col overflow-hidden bg-bg font-sans text-strong">
       <TitleBar onOpenSettings={() => setSettingsOpen(true)} />
 
-      <main className="flex-1 overflow-y-auto px-16 pt-16">
+      <main className="flex-1 overflow-y-auto px-10 pt-10">
         {banner ? (
           <StatusBanner
             message={banner}
@@ -33,7 +33,7 @@ export default function App() {
           />
         ) : null}
 
-        <div className="grid grid-cols-1 gap-8 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-4">
           {(catalog?.apps ?? []).map((app) => (
             <AppCard
               app={app}

@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @source not "../../docs";
 
+/* Police du mot-symbole « AHP » (Syne, licence OFL). Embarquée pour
+   fonctionner hors-ligne : le pack `latin` suffit pour « AHP ». */
+@font-face {
+  font-family: "Syne";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/syne-700.woff2") format("woff2");
+}
+
 :root {
   --bg: #09090b;
   --text-strong: #e6e6e6;
@@ -17,6 +27,7 @@
   --color-accent: var(--accent);
   --font-sans: "Bahnschrift", "Bahnschrift Light", sans-serif;
   --font-mono: "Consolas", "JetBrains Mono", ui-monospace, monospace;
+  --font-logo: "Syne", "Bahnschrift", sans-serif;
   --default-transition-duration: 120ms;
 }
 

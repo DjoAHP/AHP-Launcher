@@ -99,6 +99,15 @@ Conséquence : le rendu sera légèrement plus contrasté que le mockup. C'est v
   --color-accent: var(--accent);
   --font-sans: "Bahnschrift", "Bahnschrift Light", sans-serif;
   --font-mono: "Consolas", "JetBrains Mono", ui-monospace, monospace;
+  --font-logo: "Syne", "Bahnschrift", sans-serif;
+}
+
+/* src/assets/fonts/syne-700.woff2 (licence OFL, pack latin) */
+@font-face {
+  font-family: "Syne";
+  font-style: normal;
+  font-weight: 700;
+  src: url("../assets/fonts/syne-700.woff2") format("woff2");
 }
 ```
 
@@ -112,39 +121,41 @@ Règles d'usage :
 - Interactif : `transition: filter 120ms`, hover `brightness(1.15)` **uniquement**. Aucune autre couleur.
 - Focus clavier : `outline: 1px solid var(--accent); outline-offset: 2px`. Seule exception au « hover only », justifiée par l'accessibilité.
 
-Police : Bahnschrift n'est **pas** embarquée (licence Microsoft, Windows-only). Graisse globale 300. Seule exception : le mot-symbole « AHP » en 600 (la graisse Light rendrait le logo illisible), conformément à l'intention du mockup.
+Police : Bahnschrift n'est **pas** embarquée (licence Microsoft, Windows-only). Graisse globale 300. Le mot-symbole « AHP » utilise **Syne 700** (`font-logo`), embarquée localement (OFL, pack `latin` ≈ 14 Ko) pour fonctionner hors-ligne ; c'est le seul élément non-Bahnschrift. Syne est volontairement plus aérée et légèrement aplatie, conformément à l'intention du mockup.
 
 ### 4.2 Géométrie de référence
 
-Valeurs à 1920 px de large (carte de 581 px). Toutes les dimensions de carte utilisent `clamp()` + `cqw` pour se réduire proportionnellement.
+Valeurs à 1920 px de large. Toutes les dimensions de carte utilisent `clamp()` + `cqw` pour se réduire proportionnellement.
+
+Échelle d'itération : l'ensemble a été réduit d'un facteur ≈ 0,75 (barre 60→48, carte 360→300, contenu 64→40, glyphes de carte ÷1,33) et la grille passe à **4 colonnes ≥ 1100 px**.
 
 | Élément | Valeur |
 |---|---|
-| Barre de titre | hauteur 60 px ; ligne basse 1 px soft |
-| Logo AHP | 37 × 37 px, marge gauche 11 px |
-| Mot « AHP » | 40 px / 600, espace 26 px après le logo |
-| Cellule engrenage | 74 px de large, 2 traits verticaux 1 px soft, icône 32 px |
-| Contrôles fenêtre | 3 boutons de 44 × 60 px, glyphes ~19 px d'encre (trait 2 px), marge droite 12 px |
-| Contenu | padding 64 px (haut, gauche, droite) |
-| Grille | gap 32 px ; 3 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
-| Carte | 581 × 360 px, bordure 1 px soft, rayon 12 px |
-| En-tête de carte | 68 px, padding horizontal 24 px, version 32 px |
-| Corps | padding 24 px haut / 30 px gauche / 18 px droite, tuile 72 px, gap 28 px |
-| Nom | 32 px, interligne 40 px |
-| Description | 24 px, interligne 30 px, marge haute 8 px, max 3 lignes (`line-clamp`) |
-| Pied | padding 18 px, bouton 52 px de haut (bordure 2 px), GitHub 51 px, gap 28 px |
-| Étiquette bouton | 24 px monospace |
+| Barre de titre | hauteur 48 px ; ligne basse 1 px soft |
+| Logo AHP | 28 × 28 px, marge gauche 8 px |
+| Mot « AHP » | 28 px / Syne 700, espace 18 px après le logo |
+| Cellule engrenage | 56 px de large, 2 traits verticaux 1 px soft, icône 24 px |
+| Contrôles fenêtre | 3 boutons de 38 × 48 px, glyphes ~15 px d'encre (trait 2 px), marge droite 12 px |
+| Contenu | padding 40 px (haut, gauche, droite) |
+| Grille | gap 24 px ; 4 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
+| Carte | ≈ 425 × 300 px, bordure 1 px soft, rayon 12 px |
+| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px |
+| Corps | padding 16 px haut / 22 px gauche / 14 px droite, tuile ≤ 54 px, gap ≤ 21 px |
+| Nom | ≤ 24 px, interligne 1,25 |
+| Description | ≤ 18 px, interligne 1,25, marge haute 8 px, max 3 lignes (`line-clamp`) |
+| Pied | padding 14 px, bouton 42 px de haut (bordure 2 px), GitHub 40 px, gap ≤ 21 px |
+| Étiquette bouton | ≤ 18 px monospace |
 
 ### 4.3 Comportement responsive
 
 La carte est un conteneur CSS (`container-type: inline-size`). Les tailles internes suivent :
 
-- version / nom : `clamp(24px, 5.51cqw, 32px)`
-- description : `clamp(17px, 4.13cqw, 24px)` avec interligne `1.25`
-- tuile logo : `clamp(52px, 12.4cqw, 72px)`
-- padding et gap : `clamp(14px, 3.1cqw, 18px)` / `clamp(20px, 4.8cqw, 28px)`
+- version / nom : `clamp(16px, 5.51cqw, 24px)`
+- description : `clamp(13px, 4.13cqw, 18px)` avec interligne `1.25`
+- tuile logo : `clamp(38px, 12.4cqw, 54px)`
+- padding et gap : `clamp(15px, 5.2cqw, 22px)` / `clamp(15px, 4.8cqw, 21px)`
 
-À 581 px on retrouve exactement les valeurs du mockup ; à 362 px (fenêtre 1280) la carte reste lisible. La hauteur de carte est `360px` en 3 colonnes, `min-height: 360px` en dessous : le pied reste collé en bas, la description dispose de plus de place.
+Un `cqw` étant relatif à la largeur de la carte, passer à 4 colonnes réduit les cartes **et** leur contenu typographique du même facteur : les valeurs ci-dessus redescendent donc automatiquement quand la fenêtre est étroite. La hauteur de carte est `300px` de 4 colonnes et plus, `min-height: 300px` en dessous : le pied reste collé en bas.
 
 ### 4.4 Fenêtre
 
@@ -229,11 +240,11 @@ Règles :
 
 ### 5.4 Panneau Paramètres
 
-Tiroir de droite, largeur 420 px, hauteur totale, fond `bg`, bordure gauche 1 px soft, animation d'entrée 160 ms (`translateX`). Fermeture : bouton croix, `Échap`, clic sur le voile. Le voile est un `background-color: var(--bg)` à `opacity: 0.6` : aucune couleur hors palette n'est introduite.
+Tiroir de droite, largeur 340 px, hauteur totale, fond `bg`, bordure gauche 1 px soft, animation d'entrée 160 ms (`translateX`). Fermeture : bouton croix, `Échap`, clic sur le voile. Le voile est un `background-color: var(--bg)` à `opacity: 0.6` : aucune couleur hors palette n'est introduite.
 
 Contenu :
 
-1. **Téléchargements** — chemin courant (monospace 18 px, tronqué au milieu), boutons `Changer…`, `Ouvrir`, `Vider`.
+1. **Téléchargements** — chemin courant (monospace 14 px, tronqué au milieu), boutons `Changer…`, `Ouvrir`, `Vider`.
 2. **Mises à jour** — dernière vérification (date/heure locale) + bouton `Verifier maintenant`.
 3. **À propos** — `AHP Launcher {version}` et version de Tauri.
 
@@ -544,6 +555,7 @@ Scripts npm prévus : `dev`, `build`, `preview`, `tauri`, `test`, `test:watch`, 
 | Registre absent (portable) | Version non détectée | Message dédié, pas de faux positif |
 | SmartScreen | Avertissement à l'exécution | Hors périmètre, documenté |
 | Bahnschrift sous Linux | Rendu de vérification approximatif | Vérification finale sous Windows |
+| « AHP » en Syne non embarquée | Logo en repli Bahnschrift | `syne-700.woff2` (OFL) versionnée dans `src/assets/fonts/` |
 
 ---
 
