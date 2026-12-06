@@ -193,6 +193,7 @@ export default defineConfig({
     "resolveJsonModule": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    "isolatedModules": true,
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -250,6 +251,8 @@ Installer les types Node : `npm install -D @types/node`.
 
 ```css
 @import "tailwindcss";
+/* Le plan et la spec contiennent des extraits de code : ne pas les scanner. */
+@source not "../../docs";
 
 :root {
   --bg: #09090b;
@@ -259,6 +262,9 @@ Installer les types Node : `npm install -D @types/node`.
 }
 
 @theme inline {
+  /* Verrouille la palette : une cinquième couleur ne doit pas pouvoir compiler. */
+  --color-*: initial;
+  --shadow-*: initial;
   --color-bg: var(--bg);
   --color-strong: var(--text-strong);
   --color-soft: var(--text-soft);
@@ -294,6 +300,12 @@ Installer les types Node : `npm install -D @types/node`.
     background: none;
     border: 0;
     cursor: pointer;
+  }
+
+  /* Exception d'accessibilité prévue par la spec §4.1. */
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -353,6 +365,9 @@ Expected: aucune sortie, code 0.
 
 Run: `npm run build`
 Expected: `✓ built in ...`, dossier `dist/` créé.
+
+Run : `grep -c 'text-red-500\|from-fuchsia-500' dist/assets/*.css`
+Expected: `0` — preuve que la palette par défaut est verrouillée (la seule couleur possible vient des quatre tokens).
 
 - [ ] **Step 7: Commit**
 
