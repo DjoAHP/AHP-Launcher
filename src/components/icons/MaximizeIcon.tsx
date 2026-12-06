@@ -5,10 +5,10 @@ export function MaximizeIcon({ className }: { className?: string }) {
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.6}
+      strokeWidth={2.4}
       viewBox="0 0 24 24"
     >
-      <rect height="15" width="15" x="4.5" y="4.5" />
+      <rect height="21" width="21" x="1.5" y="1.5" />
     </svg>
   );
 }

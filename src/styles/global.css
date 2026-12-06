@@ -17,6 +17,7 @@
   --color-accent: var(--accent);
   --font-sans: "Bahnschrift", "Bahnschrift Light", sans-serif;
   --font-mono: "Consolas", "JetBrains Mono", ui-monospace, monospace;
+  --default-transition-duration: 120ms;
 }
 
 @layer base {
