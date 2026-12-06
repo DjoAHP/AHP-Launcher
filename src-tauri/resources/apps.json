@@ -1,0 +1,34 @@
+{
+  "apps": [
+    {
+      "slug": "screencapt",
+      "namePrefix": "Screen",
+      "nameSuffix": "Capt",
+      "description": "Logiciel de capture d'écran Windows. Édite et exporte.",
+      "repo": "DjoAHP/ScreenCapt",
+      "assetPatterns": ["*_x64_en-US.msi", "*_x64_portable.exe"],
+      "detect": { "displayName": "ScreenCapt" },
+      "executable": "ScreenCapt.exe"
+    },
+    {
+      "slug": "vaultdev",
+      "namePrefix": "Vault",
+      "nameSuffix": "Dev",
+      "description": "Coffre-fort local pour clés API et tokens de développeur. Application desktop Windows.",
+      "repo": "DjoAHP/VaultDev",
+      "assetPatterns": ["*_x64-setup.exe", "*_x64_en-US.msi"],
+      "detect": { "displayName": "VaultDev" },
+      "executable": "VaultDev.exe"
+    },
+    {
+      "slug": "tonelab",
+      "namePrefix": "Tone",
+      "nameSuffix": "Lab",
+      "description": "Cette application propose des outils dédiés à la recherche musicale, à l'analyse sonore et à l'expérimentation audio.",
+      "repo": "DjoAHP/tone-lab-electron",
+      "assetPatterns": ["*_windows.exe"],
+      "detect": { "displayName": "ToneLab" },
+      "executable": "ToneLab.exe"
+    }
+  ]
+}
