@@ -1,5 +1,7 @@
 mod asset;
 mod error;
+mod manifest;
+mod settings;
 mod version;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
