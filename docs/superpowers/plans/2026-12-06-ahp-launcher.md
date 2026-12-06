@@ -2701,7 +2701,9 @@ mod tests {
 
     #[test]
     fn reports_ambiguous_pattern() {
-        let patterns = vec!["*.exe".to_string(), "*_x64-setup.exe".to_string()];
+        // Le motif doit correspondre à plusieurs fichiers : la fixture ne
+        // contient qu'un `.exe`, donc `*.exe` serait ambigu à tort.
+        let patterns = vec!["VaultDev*".to_string(), "*_x64-setup.exe".to_string()];
         assert!(matches!(
             pick(&assets(), &patterns),
             Err(PickError::Ambiguous(_))
@@ -3347,12 +3349,26 @@ mod tests {
 
     #[test]
     fn returns_none_without_candidate() {
+        // Nom volontairement absent du disque : la recherche de repli sonde
+        // `%ProgramFiles%\<nom>\<exe>`, qui existe pour une vraie app installée.
+        let app = AppConfig {
+            slug: "absent".into(),
+            name_prefix: "Introuvable".into(),
+            name_suffix: "Zzz".into(),
+            description: "Absent".into(),
+            repo: "DjoAHP/Absent".into(),
+            asset_patterns: vec!["*.msi".into()],
+            detect: DetectConfig {
+                display_name: "IntrouvableZzz".into(),
+            },
+            executable: "IntrouvableZzz.exe".into(),
+        };
         let installed = InstalledApp {
             version: None,
             display_icon: Some(PathBuf::from("C:\\absent\\app.exe,0")),
             install_location: None,
         };
-        assert_eq!(resolve_executable(&sample_app(), &installed), None);
+        assert_eq!(resolve_executable(&app, &installed), None);
     }
 }
 ```
@@ -3997,10 +4013,12 @@ async fn build_catalog(
             .and_then(|(_, installed)| installed.as_ref());
         let installed_version = installed_app.and_then(|installed| installed.version.clone());
 
-        let status = match (&installed_version, &latest) {
-            (None, _) => Status::NotInstalled,
-            (Some(current), Some(available)) if current < available => Status::UpdateAvailable,
-            _ => Status::Installed,
+        let status = if installed_version.is_none() {
+            Status::NotInstalled
+        } else if version::is_newer(installed_version.as_ref(), latest.as_ref()) {
+            Status::UpdateAvailable
+        } else {
+            Status::Installed
         };
 
         let executable_found = installed_app
@@ -4528,6 +4546,9 @@ git commit -m "docs: README, commandes de build et règles d'architecture"
 1. `Catalog` gagne un champ `warning: string | null` (§8).
 2. Le manifeste est embarqué par `include_str!` et non par `bundle.resources` (§6) : même résultat, zéro résolution de chemin au runtime.
 3. `settings::default_for` utilise `app.path().local_data_dir()` et non `data_local_dir()` (T11) : Tauri 2.13 n'expose pas ce dernier nom. Attention, la suggestion du compilateur (`data_dir()`) est **trompeuse** — elle pointe vers `AppData\Roaming` ; il faut `local_data_dir()` (`AppData\Local`).
+4. Test `asset::reports_ambiguous_pattern` (T10) : le motif `*.exe` ne correspondait qu'à un seul fichier de la fixture (donc `Ok`, pas `Ambiguous`). Remplacé par `VaultDev*`, qui en correspond trois.
+5. Test `registry::returns_none_without_candidate` (T12) : non hermétique — le repli `%ProgramFiles%\<Nom>\<exe>` renvoyait un vrai ScreenCapt installé sur la machine. Le test construit désormais un `AppConfig` au nom absent du disque.
+6. `commands::build_catalog` (T15) utilise `version::is_newer` au lieu d'une comparaison en ligne, ce qui supprime l'avertissement `dead_code` (la fonction et son test existaient déjà pour cet usage).
 
 **Cohérence des noms :** `get_catalog`, `refresh_versions`, `install_app`, `launch_app`, `open_repo`, `get_settings`, `pick_download_dir`, `set_download_dir`, `open_download_dir`, `clear_downloads`, `get_launcher_version` sont identiques dans la spec, le service TypeScript et `commands.rs`. Les payloads utilisent `camelCase` côté Rust via `serde(rename_all = "camelCase")`.
 

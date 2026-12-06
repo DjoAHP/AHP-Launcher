@@ -180,10 +180,12 @@ async fn build_catalog(
             .and_then(|(_, installed)| installed.as_ref());
         let installed_version = installed_app.and_then(|installed| installed.version.clone());
 
-        let status = match (&installed_version, &latest) {
-            (None, _) => Status::NotInstalled,
-            (Some(current), Some(available)) if current < available => Status::UpdateAvailable,
-            _ => Status::Installed,
+        let status = if installed_version.is_none() {
+            Status::NotInstalled
+        } else if version::is_newer(installed_version.as_ref(), latest.as_ref()) {
+            Status::UpdateAvailable
+        } else {
+            Status::Installed
         };
 
         let executable_found = installed_app

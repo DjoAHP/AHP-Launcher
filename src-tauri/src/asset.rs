@@ -76,7 +76,9 @@ mod tests {
 
     #[test]
     fn reports_ambiguous_pattern() {
-        let patterns = vec!["*.exe".to_string(), "*_x64-setup.exe".to_string()];
+        // Le motif doit correspondre à plusieurs fichiers : la fixture ne
+        // contient qu'un `.exe`, donc `*.exe` serait ambigu à tort.
+        let patterns = vec!["VaultDev*".to_string(), "*_x64-setup.exe".to_string()];
         assert!(matches!(
             pick(&assets(), &patterns),
             Err(PickError::Ambiguous(_))

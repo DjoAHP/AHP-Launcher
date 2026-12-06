@@ -188,11 +188,25 @@ mod tests {
 
     #[test]
     fn returns_none_without_candidate() {
+        // Nom volontairement absent du disque : la recherche de repli sonde
+        // `%ProgramFiles%\<nom>\<exe>`, qui existe pour une vraie app installée.
+        let app = AppConfig {
+            slug: "absent".into(),
+            name_prefix: "Introuvable".into(),
+            name_suffix: "Zzz".into(),
+            description: "Absent".into(),
+            repo: "DjoAHP/Absent".into(),
+            asset_patterns: vec!["*.msi".into()],
+            detect: DetectConfig {
+                display_name: "IntrouvableZzz".into(),
+            },
+            executable: "IntrouvableZzz.exe".into(),
+        };
         let installed = InstalledApp {
             version: None,
             display_icon: Some(PathBuf::from("C:\\absent\\app.exe,0")),
             install_location: None,
         };
-        assert_eq!(resolve_executable(&sample_app(), &installed), None);
+        assert_eq!(resolve_executable(&app, &installed), None);
     }
 }
