@@ -141,7 +141,7 @@ Valeurs à 1920 px de large. Toutes les dimensions de carte utilisent `clamp()` 
 | Contenu | padding 40 px (haut, gauche, droite) |
 | Grille | gap 24 px ; 4 colonnes ≥ 1100 px, 2 ≥ 760 px, 1 sinon |
 | Carte | ≈ 425 × 284 px, bordure 1 px soft, rayon 12 px |
-| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px à gauche, icône GitHub 24 px (soft, 70 %) à droite |
+| En-tête de carte | 52 px, padding horizontal 16 px, version ≤ 24 px à gauche, icône GitHub 24 px (soft, 70 %) à droite ; au survol elle passe en `strong` (100 %) avec une transition de couleur |
 | Corps | padding 16 px haut / 22 px gauche / 14 px droite, tuile ≤ 54 px, gap ≤ 21 px |
 | Nom | ≤ 24 px, interligne 1,25 |
 | Description | ≤ 18 px, interligne 1,25, marge haute 8 px, max 3 lignes (`line-clamp`) |
@@ -229,7 +229,7 @@ article.app-card
 Règles :
 
 - Le bouton conserve **toujours** le même style (fond strong, texte bg, bordure 2 px soft, sans rayon) : seul le libellé change.
-- L'icône GitHub ouvre « Voir le dépôt » ; elle est désactivée si l'URL est absente du manifeste.
+- L'icône GitHub ouvre « Voir le dépôt » ; elle est désactivée si l'URL est absente du manifeste. Au survol, elle s'éclaircit de `soft` (gris) vers `strong` (blanc), opacité 70 % → 100 %.
 - Aucune boîte de dialogue native : erreurs et succès sont rendus dans l'interface.
 - La jauge de progression est un trait de 2 px en `--accent` collé au bas de la carte, largeur = pourcentage.
 
