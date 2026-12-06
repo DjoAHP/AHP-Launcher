@@ -275,6 +275,7 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
       "namePrefix": "Screen",
       "nameSuffix": "Capt",
       "description": "Logiciel de capture d'écran Windows. Édite et exporte.",
+      "descriptionLong": "Logiciel personnel de capture d'écran pour Windows, moderne et fluide : équilibre entre la simplicité de l'outil Windows intégré et la puissance de ShareX. Interface en thème sombre / glassmorphism (React + Tauri 2 + Rust).",
       "repo": "DjoAHP/ScreenCapt",
       "assetPatterns": ["*_x64_en-US.msi", "*_x64_portable.exe"],
       "detect": { "displayName": "ScreenCapt" },
@@ -285,6 +286,7 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
       "namePrefix": "Vault",
       "nameSuffix": "Dev",
       "description": "Coffre-fort local pour clés API et tokens de développeur. Application desktop Windows.",
+      "descriptionLong": "Coffre-fort local pour clés API et secrets de développement, en desktop Windows (Tauri 2 + React 19 + TypeScript). Base SQLite entièrement chiffrée (SQLCipher, AES-256) : aucune donnée en clair sur disque, clé du coffre protégée par mot de passe (Argon2id) ou par DPAPI Windows.",
       "repo": "DjoAHP/VaultDev",
       "assetPatterns": ["*_x64-setup.exe", "*_x64_en-US.msi"],
       "detect": { "displayName": "VaultDev" },
@@ -295,6 +297,7 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
       "namePrefix": "Tone",
       "nameSuffix": "Lab",
       "description": "Cette application propose des outils dédiés à la recherche musicale, à l'analyse sonore et à l'expérimentation audio.",
+      "descriptionLong": "Application desktop Electron (React + TypeScript + Vite + Electron Forge) dédiée à la recherche musicale, à l'analyse sonore et à l'expérimentation audio. Elle réunit plusieurs outils : DocV (visionneuse de documents avec lecteur audio), Diapa (piano virtuel 2 octaves) et une aide pas-à-pas, avec intégrations Firebase et Cloudinary.",
       "repo": "DjoAHP/tone-lab-electron",
       "assetPatterns": ["*_windows.exe"],
       "detect": { "displayName": "ToneLab" },
@@ -319,7 +322,7 @@ Note : l'asset `LogAssist_3.5.2_x64_en-US.msi.sig` publié par le dépôt n'est 
 
 Règles :
 
-- `description` est le texte court affiché sur la carte (limité à 3 lignes par `line-clamp`). `descriptionLong` est un champ **optionnel** (absent = pas de bulle) : s'il est présent, il est révélé en infobulle au survol de la description. Le champ est ignoré par `serde` quand absent (`Option`).
+- `description` est le texte court affiché sur la carte (limité à 3 lignes par `line-clamp`). `descriptionLong` est un champ **optionnel** (absent = pas de bulle) : s'il est présent, il est révélé en infobulle au survol de la description. Les 4 logiciels en définissent un. Le champ est ignoré par `serde` quand absent (`Option`).
 - `assetPatterns` est ordonné : le premier motif qui correspond **exactement à un** asset gagne.
 - Zéro correspondance → `ASSET_NOT_FOUND`. Plusieurs correspondances pour un même motif → `ASSET_AMBIGUOUS`. Aucun choix silencieux.
 - `executable` est un indice de repli, pas la source de vérité.
