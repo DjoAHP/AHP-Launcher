@@ -1,0 +1,441 @@
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use chrono::Utc;
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, State};
+
+use crate::asset;
+use crate::error::AppError;
+use crate::github::{self, Cache};
+use crate::installer::{self, RunOutcome};
+use crate::manifest::{self, AppConfig};
+use crate::registry::{self, InstalledApp};
+use crate::settings::{self, Settings};
+use crate::version;
+
+pub struct AppState {
+    pub apps: Vec<AppConfig>,
+    pub http: reqwest::Client,
+    pub settings: Mutex<Settings>,
+    pub cache: Mutex<Cache>,
+    pub version: String,
+}
+
+impl AppState {
+    pub fn new(app: &AppHandle) -> Result<Self, AppError> {
+        let http = reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(10))
+            .build()
+            .map_err(|error| AppError::Unexpected(error.to_string()))?;
+        Ok(Self {
+            apps: manifest::load()?,
+            http,
+            settings: Mutex::new(settings::load_or_init(app)?),
+            cache: Mutex::new(settings::read_json::<Cache>(app, "cache.json").unwrap_or_default()),
+            version: env!("CARGO_PKG_VERSION").to_string(),
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Status {
+    NotInstalled,
+    Installed,
+    UpdateAvailable,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppInfo {
+    pub slug: String,
+    pub name_prefix: String,
+    pub name_suffix: String,
+    pub description: String,
+    pub repo_url: String,
+    pub latest_version: Option<String>,
+    pub installed_version: Option<String>,
+    pub status: Status,
+    pub executable_found: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Catalog {
+    pub apps: Vec<AppInfo>,
+    pub checked_at: Option<String>,
+    pub from_cache: bool,
+    pub warning: Option<String>,
+}
+
+#[derive(Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallProgress {
+    pub slug: String,
+    pub phase: String,
+    pub downloaded: u64,
+    pub total: u64,
+    pub percent: u8,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallOutcome {
+    pub slug: String,
+    pub installed_version: Option<String>,
+    pub cancelled: bool,
+}
+
+fn lock_error<T>(_: T) -> AppError {
+    AppError::Unexpected("état verrouillé".into())
+}
+
+fn emit_progress(
+    app: &AppHandle,
+    slug: &str,
+    phase: &str,
+    downloaded: u64,
+    total: u64,
+    percent: u8,
+) {
+    let _ = app.emit(
+        "install://progress",
+        InstallProgress {
+            slug: slug.to_string(),
+            phase: phase.to_string(),
+            downloaded,
+            total,
+            percent,
+        },
+    );
+}
+
+async fn scan_installed(apps: &[AppConfig]) -> Result<Vec<(String, Option<InstalledApp>)>, AppError> {
+    let configs = apps.to_vec();
+    tokio::task::spawn_blocking(move || {
+        configs
+            .iter()
+            .map(|config| {
+                (
+                    config.slug.clone(),
+                    registry::find_installed(&config.detect.display_name),
+                )
+            })
+            .collect()
+    })
+    .await
+    .map_err(|error| AppError::Unexpected(error.to_string()))
+}
+
+async fn build_catalog(
+    app: &AppHandle,
+    state: &AppState,
+    force: bool,
+) -> Result<Catalog, AppError> {
+    let cached = { state.cache.lock().map_err(lock_error)?.clone() };
+    let mut entries = cached.apps.clone();
+    let mut warnings: Vec<String> = Vec::new();
+    let mut fetched = false;
+
+    if force || !cached.is_fresh() {
+        let outcome = github::fetch_all(&state.http, &state.apps, &state.version).await;
+        for fresh in outcome.apps {
+            entries.retain(|entry| entry.repo != fresh.repo);
+            entries.push(fresh);
+            fetched = true;
+        }
+        warnings = outcome.warnings;
+    }
+
+    if entries.is_empty() {
+        return Err(AppError::GhUnreachable);
+    }
+
+    let checked_at = if fetched {
+        let value = Some(Utc::now().to_rfc3339());
+        let cache = Cache {
+            checked_at: value.clone(),
+            apps: entries.clone(),
+        };
+        if let Ok(path) = settings::cache_path(app) {
+            let _ = settings::write_json(&path, &cache);
+        }
+        *state.cache.lock().map_err(lock_error)? = cache;
+        value
+    } else {
+        cached.checked_at.clone()
+    };
+
+    let installed = scan_installed(&state.apps).await?;
+    let mut apps = Vec::with_capacity(state.apps.len());
+
+    for config in &state.apps {
+        let entry = entries.iter().find(|entry| entry.repo == config.repo);
+        let latest = entry.and_then(|entry| version::normalize(&entry.version));
+        let installed_app = installed
+            .iter()
+            .find(|(slug, _)| slug == &config.slug)
+            .and_then(|(_, installed)| installed.as_ref());
+        let installed_version = installed_app.and_then(|installed| installed.version.clone());
+
+        let status = match (&installed_version, &latest) {
+            (None, _) => Status::NotInstalled,
+            (Some(current), Some(available)) if current < available => Status::UpdateAvailable,
+            _ => Status::Installed,
+        };
+
+        let executable_found = installed_app
+            .map(|installed| registry::resolve_executable(config, installed).is_some())
+            .unwrap_or(false);
+
+        apps.push(AppInfo {
+            slug: config.slug.clone(),
+            name_prefix: config.name_prefix.clone(),
+            name_suffix: config.name_suffix.clone(),
+            description: config.description.clone(),
+            repo_url: entry
+                .map(|entry| entry.repo_url.clone())
+                .unwrap_or_else(|| format!("https://github.com/{}", config.repo)),
+            latest_version: latest.map(|value| value.to_string()),
+            installed_version: installed_version.map(|value| value.to_string()),
+            status,
+            executable_found,
+        });
+    }
+
+    Ok(Catalog {
+        apps,
+        checked_at,
+        from_cache: !fetched || !warnings.is_empty(),
+        warning: if warnings.is_empty() {
+            None
+        } else {
+            Some(warnings.join(" · "))
+        },
+    })
+}
+
+#[tauri::command]
+pub async fn get_catalog(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    force: bool,
+) -> Result<Catalog, AppError> {
+    build_catalog(&app, &state, force).await
+}
+
+#[tauri::command]
+pub async fn refresh_versions(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Catalog, AppError> {
+    build_catalog(&app, &state, true).await
+}
+
+#[tauri::command]
+pub async fn install_app(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    slug: String,
+) -> Result<InstallOutcome, AppError> {
+    let config = state
+        .apps
+        .iter()
+        .find(|item| item.slug == slug)
+        .cloned()
+        .ok_or_else(|| AppError::ManifestInvalid(format!("logiciel inconnu : {slug}")))?;
+
+    let release = github::fetch_release(&state.http, &config, &state.version).await?;
+    let settings = { state.settings.lock().map_err(lock_error)?.clone() };
+    std::fs::create_dir_all(&settings.download_dir).map_err(|_| AppError::SettingsInvalidDir)?;
+
+    let filename = asset::safe_filename(&release.asset_name)
+        .ok_or_else(|| AppError::DownloadFailed("nom de fichier invalide".into()))?;
+    let destination = settings.download_dir.join(filename);
+
+    emit_progress(&app, &slug, "downloading", 0, release.asset_size, 0);
+    let mut last_emit = Instant::now() - Duration::from_millis(200);
+    let progress_handle = app.clone();
+    let progress_slug = slug.clone();
+    let path = installer::download(
+        &state.http,
+        &release.asset_url,
+        &destination,
+        release.asset_size,
+        release.digest.as_deref(),
+        move |downloaded, total| {
+            if last_emit.elapsed() >= Duration::from_millis(100) || downloaded >= total {
+                last_emit = Instant::now();
+                let percent = if total > 0 {
+                    ((downloaded * 100) / total).min(100) as u8
+                } else {
+                    0
+                };
+                emit_progress(
+                    &progress_handle,
+                    &progress_slug,
+                    "downloading",
+                    downloaded,
+                    total,
+                    percent,
+                );
+            }
+        },
+    )
+    .await?;
+
+    emit_progress(&app, &slug, "verifying", release.asset_size, release.asset_size, 100);
+    emit_progress(&app, &slug, "installing", release.asset_size, release.asset_size, 100);
+
+    let window = app.get_webview_window("main");
+    if let Some(handle) = &window {
+        let _ = handle.minimize();
+    }
+
+    let install_path = path.clone();
+    let outcome = tokio::task::spawn_blocking(move || installer::run_installer(&install_path))
+        .await
+        .map_err(|error| AppError::Unexpected(error.to_string()))??;
+
+    if let Some(handle) = &window {
+        let _ = handle.unminimize();
+        let _ = handle.set_focus();
+    }
+
+    if outcome == RunOutcome::Cancelled {
+        let _ = std::fs::remove_file(&path);
+        return Ok(InstallOutcome {
+            slug,
+            installed_version: None,
+            cancelled: true,
+        });
+    }
+
+    let mut detected: Option<String> = None;
+    for _ in 0..5 {
+        let wanted = config.detect.display_name.clone();
+        let found = tokio::task::spawn_blocking(move || registry::find_installed(&wanted))
+            .await
+            .map_err(|error| AppError::Unexpected(error.to_string()))?;
+        if let Some(found) = found {
+            detected = found.version.map(|value| value.to_string());
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(1000)).await;
+    }
+
+    let _ = std::fs::remove_file(&path);
+    let result = InstallOutcome {
+        slug: slug.clone(),
+        installed_version: detected,
+        cancelled: false,
+    };
+    let _ = app.emit("install://done", &result);
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn launch_app(state: State<'_, AppState>, slug: String) -> Result<(), AppError> {
+    let config = state
+        .apps
+        .iter()
+        .find(|item| item.slug == slug)
+        .cloned()
+        .ok_or_else(|| AppError::ManifestInvalid(format!("logiciel inconnu : {slug}")))?;
+
+    let wanted = config.detect.display_name.clone();
+    let found = tokio::task::spawn_blocking(move || registry::find_installed(&wanted))
+        .await
+        .map_err(|error| AppError::Unexpected(error.to_string()))?;
+    let installed = found.ok_or(AppError::DetectNotFound)?;
+    let executable = registry::resolve_executable(&config, &installed).ok_or(AppError::ExeNotFound)?;
+
+    open::that(&executable).map_err(|_| AppError::LaunchFailed(config.display_name()))
+}
+
+#[tauri::command]
+pub fn open_repo(state: State<'_, AppState>, slug: String) -> Result<(), AppError> {
+    let config = state
+        .apps
+        .iter()
+        .find(|item| item.slug == slug)
+        .ok_or_else(|| AppError::ManifestInvalid(format!("logiciel inconnu : {slug}")))?;
+
+    let url = format!("https://github.com/{}", config.repo);
+    open::that(url).map_err(|_| AppError::LaunchFailed(config.display_name()))
+}
+
+#[tauri::command]
+pub fn get_settings(state: State<'_, AppState>) -> Result<Settings, AppError> {
+    Ok(state.settings.lock().map_err(lock_error)?.clone())
+}
+
+#[tauri::command]
+pub async fn pick_download_dir(app: AppHandle) -> Result<Option<String>, AppError> {
+    use tauri_plugin_dialog::DialogExt;
+
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    app.dialog().file().pick_folder(move |folder| {
+        let picked = folder
+            .and_then(|file_path| file_path.into_path().ok())
+            .map(|path| path.to_string_lossy().to_string());
+        let _ = sender.send(picked);
+    });
+    receiver
+        .await
+        .map_err(|error| AppError::Unexpected(error.to_string()))
+}
+
+#[tauri::command]
+pub fn set_download_dir(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<Settings, AppError> {
+    let directory = PathBuf::from(&path);
+    if !directory.is_dir() {
+        return Err(AppError::SettingsInvalidDir);
+    }
+    let probe = directory.join(".ahp-write-test");
+    std::fs::write(&probe, b"ok").map_err(|_| AppError::SettingsInvalidDir)?;
+    let _ = std::fs::remove_file(&probe);
+
+    let settings = Settings {
+        download_dir: directory,
+    };
+    settings::save(&app, &settings)?;
+    *state.settings.lock().map_err(lock_error)? = settings.clone();
+    Ok(settings)
+}
+
+#[tauri::command]
+pub fn open_download_dir(state: State<'_, AppState>) -> Result<(), AppError> {
+    let directory = state.settings.lock().map_err(lock_error)?.download_dir.clone();
+    open::that(directory).map_err(|error| AppError::Unexpected(error.to_string()))
+}
+
+#[tauri::command]
+pub fn clear_downloads(state: State<'_, AppState>) -> Result<(), AppError> {
+    let directory = state.settings.lock().map_err(lock_error)?.download_dir.clone();
+    if settings::is_protected_root(&directory) {
+        return Err(AppError::SettingsInvalidDir);
+    }
+    let entries =
+        std::fs::read_dir(&directory).map_err(|_| AppError::SettingsInvalidDir)?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            let _ = std::fs::remove_dir_all(&path);
+        } else {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn get_launcher_version(state: State<'_, AppState>) -> Result<String, AppError> {
+    Ok(state.version.clone())
+}
