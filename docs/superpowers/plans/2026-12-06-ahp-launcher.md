@@ -3019,9 +3019,11 @@ pub struct Settings {
 
 impl Settings {
     pub fn default_for(app: &tauri::AppHandle) -> Result<Self, AppError> {
+        // `local_data_dir` (et non `data_dir`, qui pointe vers Roaming) :
+        // le dossier de téléchargement doit vivre sous `AppData\Local`.
         let base = app
             .path()
-            .data_local_dir()
+            .local_data_dir()
             .map_err(|error| AppError::Unexpected(error.to_string()))?;
         Ok(Self {
             download_dir: base.join("AHP").join("Launcher").join("downloads"),
@@ -4525,6 +4527,7 @@ git commit -m "docs: README, commandes de build et règles d'architecture"
 
 1. `Catalog` gagne un champ `warning: string | null` (§8).
 2. Le manifeste est embarqué par `include_str!` et non par `bundle.resources` (§6) : même résultat, zéro résolution de chemin au runtime.
+3. `settings::default_for` utilise `app.path().local_data_dir()` et non `data_local_dir()` (T11) : Tauri 2.13 n'expose pas ce dernier nom. Attention, la suggestion du compilateur (`data_dir()`) est **trompeuse** — elle pointe vers `AppData\Roaming` ; il faut `local_data_dir()` (`AppData\Local`).
 
 **Cohérence des noms :** `get_catalog`, `refresh_versions`, `install_app`, `launch_app`, `open_repo`, `get_settings`, `pick_download_dir`, `set_download_dir`, `open_download_dir`, `clear_downloads`, `get_launcher_version` sont identiques dans la spec, le service TypeScript et `commands.rs`. Les payloads utilisent `camelCase` côté Rust via `serde(rename_all = "camelCase")`.
 

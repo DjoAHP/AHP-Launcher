@@ -13,9 +13,11 @@ pub struct Settings {
 
 impl Settings {
     pub fn default_for(app: &tauri::AppHandle) -> Result<Self, AppError> {
+        // `local_data_dir` (et non `data_dir`, qui pointe vers Roaming) :
+        // le dossier de téléchargement doit vivre sous `AppData\Local`.
         let base = app
             .path()
-            .data_local_dir()
+            .local_data_dir()
             .map_err(|error| AppError::Unexpected(error.to_string()))?;
         Ok(Self {
             download_dir: base.join("AHP").join("Launcher").join("downloads"),
