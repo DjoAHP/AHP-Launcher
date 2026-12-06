@@ -111,9 +111,11 @@ mod tests {
     #[test]
     fn loads_embedded_manifest() {
         let apps = load().unwrap();
-        assert_eq!(apps.len(), 3);
+        assert_eq!(apps.len(), 4);
         assert_eq!(apps[0].slug, "screencapt");
         assert_eq!(apps[2].repo, "DjoAHP/tone-lab-electron");
+        assert_eq!(apps[3].slug, "logassist");
+        assert_eq!(apps[3].repo, "DjoAHP/LogAssist");
     }
 
     #[test]

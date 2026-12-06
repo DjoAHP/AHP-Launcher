@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 describe("App", () => {
-  it("affiche les trois cartes avec leurs états", async () => {
+  it("affiche les cartes avec leurs états", async () => {
     render(<App />);
     expect(await screen.findByRole("button", { name: "Télécharger ScreenCapt" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Lancer VaultDev" })).toBeInTheDocument();

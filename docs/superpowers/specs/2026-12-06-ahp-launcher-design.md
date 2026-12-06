@@ -16,6 +16,7 @@ AHP Launcher est une application de bureau Windows qui centralise le télécharg
 | `screencapt` | ScreenCapt | `DjoAHP/ScreenCapt` | v0.2.1 |
 | `vaultdev` | VaultDev | `DjoAHP/VaultDev` | v1.2.0 |
 | `tonelab` | ToneLab | `DjoAHP/tone-lab-electron` | v2.9.14 |
+| `logassist` | LogAssist | `DjoAHP/LogAssist` | v3.5.2 |
 
 Le catalogue est fixé par un manifeste embarqué. Les versions affichées proviennent de l'API GitHub, les versions installées du registre Windows.
 
@@ -298,10 +299,22 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
       "assetPatterns": ["*_windows.exe"],
       "detect": { "displayName": "ToneLab" },
       "executable": "ToneLab.exe"
+    },
+    {
+      "slug": "logassist",
+      "namePrefix": "Log",
+      "nameSuffix": "Assist",
+      "description": "Application desktop Windows d'assistance et de diagnostic des journaux.",
+      "repo": "DjoAHP/LogAssist",
+      "assetPatterns": ["*_x64_en-US.msi"],
+      "detect": { "displayName": "LogAssist" },
+      "executable": "LogAssist.exe"
     }
   ]
 }
 ```
+
+Note : l'asset `LogAssist_3.5.2_x64_en-US.msi.sig` publié par le dépôt n'est **pas** capté par le motif `*_x64_en-US.msi` (glob ancré en fin de chaîne) : une seule correspondance, donc aucun risque d'`ASSET_AMBIGUOUS`.
 
 Règles :
 

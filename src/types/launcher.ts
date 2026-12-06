@@ -5,7 +5,7 @@ export type InstallPhase = "downloading" | "verifying" | "installing";
 export type CardPhase = "idle" | InstallPhase;
 
 /** Source de vérité unique des slugs connus (doit rester alignée sur apps.json). */
-export const APP_SLUGS = ["screencapt", "vaultdev", "tonelab"] as const;
+export const APP_SLUGS = ["screencapt", "vaultdev", "tonelab", "logassist"] as const;
 
 export type AppSlug = (typeof APP_SLUGS)[number];
 

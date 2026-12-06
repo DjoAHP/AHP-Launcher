@@ -15,6 +15,7 @@ const LATEST: Record<AppSlug, string> = {
   screencapt: "0.2.1",
   tonelab: "2.9.14",
   vaultdev: "1.2.0",
+  logassist: "3.5.2",
 };
 
 const STORAGE_KEY = "ahp-launcher:installed";

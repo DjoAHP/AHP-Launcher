@@ -29,6 +29,16 @@
       "assetPatterns": ["*_windows.exe"],
       "detect": { "displayName": "ToneLab" },
       "executable": "ToneLab.exe"
+    },
+    {
+      "slug": "logassist",
+      "namePrefix": "Log",
+      "nameSuffix": "Assist",
+      "description": "Application desktop Windows d'assistance et de diagnostic des journaux.",
+      "repo": "DjoAHP/LogAssist",
+      "assetPatterns": ["*_x64_en-US.msi"],
+      "detect": { "displayName": "LogAssist" },
+      "executable": "LogAssist.exe"
     }
   ]
 }
