@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { launcher, messageOf } from "../services/launcher";
 import type { Settings } from "../types/launcher";
+import { Tooltip } from "./Tooltip";
 
 const SECONDARY_BUTTON =
   "h-8 border border-soft px-2.5 font-mono text-[14px] leading-none text-strong transition-[filter] hover:brightness-[1.15]";
@@ -102,11 +103,11 @@ export function SettingsPanel({ open, onClose, onRefresh }: SettingsPanelProps) 
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" onMouseDown={onClose} role="presentation">
-      <div className="flex-1 bg-bg opacity-60" />
+      <div className="flex-1 animate-veil-in bg-bg opacity-60" />
       <aside
         aria-labelledby="settings-title"
         aria-modal="true"
-        className="flex h-full w-[340px] flex-col border-l border-soft bg-bg"
+        className="flex h-full w-[340px] animate-panel-in flex-col border-l border-soft bg-bg"
         onMouseDown={(event) => event.stopPropagation()}
         role="dialog"
       >
@@ -116,7 +117,7 @@ export function SettingsPanel({ open, onClose, onRefresh }: SettingsPanelProps) 
           </h2>
           <button
             aria-label="Fermer les paramètres"
-            className="grid size-9 place-items-center text-strong transition-[filter] hover:brightness-[1.15]"
+            className="group relative grid size-9 place-items-center text-strong transition-[filter] hover:brightness-[1.15]"
             onClick={onClose}
             ref={closeRef}
             type="button"
@@ -124,6 +125,7 @@ export function SettingsPanel({ open, onClose, onRefresh }: SettingsPanelProps) 
             <svg aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
             </svg>
+            <Tooltip label="Fermer" side="bottom" />
           </button>
         </header>
 

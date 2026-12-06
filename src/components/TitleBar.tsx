@@ -4,6 +4,7 @@ import { CloseIcon } from "./icons/CloseIcon";
 import { GearIcon } from "./icons/GearIcon";
 import { MaximizeIcon } from "./icons/MaximizeIcon";
 import { MinimizeIcon } from "./icons/MinimizeIcon";
+import { Tooltip } from "./Tooltip";
 import { WindowButton } from "./WindowButton";
 
 interface TitleBarProps {
@@ -43,11 +44,12 @@ export function TitleBar({ onOpenSettings }: TitleBarProps) {
       <div className="ml-auto flex h-full items-center pr-3">
         <button
           aria-label="Ouvrir les paramètres"
-          className="grid h-full w-[44px] place-items-center border-l border-r border-soft/60 transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
+          className="group relative grid h-full w-[44px] place-items-center border-l border-r border-soft/60 transition-[filter] hover:brightness-[1.15] focus-visible:outline-offset-[-2px]"
           onClick={onOpenSettings}
           type="button"
         >
           <GearIcon className="size-5 text-strong" />
+          <Tooltip label="Paramètres" side="bottom" />
         </button>
 
         <div className="flex h-full items-center">

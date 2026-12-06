@@ -120,6 +120,8 @@ Règles d'usage :
 - Bouton : fond `strong`, texte `bg`, bordure 2 px `soft`, `border-radius: 0`.
 - Interactif : `transition: filter 120ms`, hover `brightness(1.15)` **uniquement**. Aucune autre couleur.
 - Focus clavier : `outline: 1px solid var(--accent); outline-offset: 2px`. Seule exception au « hover only », justifiée par l'accessibilité.
+- Infobulles : bulles CSS pures (`group-hover` / `group-focus-visible`) sur les contrôles **icône seule**. Fond `bg`, bordure 1 px `soft` à 60 %, texte `soft` 12 px, sans rayon, apparition après 100 ms puis fondu 100 ms. Décoratives (`aria-hidden`) : le sens reste porté par l'`aria-label` du bouton hôte.
+- Animations : uniquement des transitions discrètes d'opacité, de `filter`, de `border-color` et de `translate`. Durées 120–200 ms, courbe `ease-out`. Le survol d'une carte éclaircit sa bordure (`soft/50` → `soft`) avec un léger soulèvement de 2 px. Sous `prefers-reduced-motion: reduce`, transitions et animations sont neutralisées, jamais supprimées (états finaux identiques).
 
 Police : Bahnschrift n'est **pas** embarquée (licence Microsoft, Windows-only). Graisse globale 300. Le mot-symbole « AHP » utilise **Syne 700** (`font-logo`), embarquée localement (OFL, pack `latin` ≈ 14 Ko) pour fonctionner hors-ligne ; c'est le seul élément non-Bahnschrift. Syne est volontairement plus aérée et légèrement aplatie, conformément à l'intention du mockup.
 
@@ -196,6 +198,7 @@ src/
    ├─ GithubLink.tsx
    ├─ SettingsPanel.tsx
    ├─ StatusBanner.tsx
+   ├─ Tooltip.tsx
    └─ icons/{GearIcon,MinimizeIcon,MaximizeIcon,CloseIcon,GithubIcon}.tsx
 ```
 
@@ -221,7 +224,7 @@ article.app-card
 | `downloading` | inchangée | inchangé | `{n} %` désactivé + jauge 2 px accent en bas de carte | — |
 | `verifying` | inchangée | inchangé | `Vérification…` désactivé | — |
 | `installing` | inchangée | inchangé | `Installation…` désactivé | — |
-| `error` | dernière connue | message d'erreur 18 px soft | état précédent rétabli | selon état |
+| `error` | dernière connue | message d'erreur 14 px soft | état précédent rétabli | selon état |
 
 Règles :
 
@@ -234,13 +237,14 @@ Règles :
 
 - Logo + marque « AHP » (Syne 700) suivi de « Launcher » (gris, 13 px) à gauche.
 - Engrenage dans une cellule encadrée : ouvre le panneau Paramètres.
-- Réduire / Agrandir / Fermer : commandes Tauri réelles, `aria-label` explicites.
+- Réduire / Agrandir / Fermer : commandes Tauri réelles, `aria-label` explicites, infobulle au survol/focus.
+- L'engrenage porte l'infobulle « Paramètres ».
 - Double-clic sur une zone de drag : `toggleMaximize`.
 - Icône d'agrandissement statique (carré) ; le comportement reste un basculement.
 
 ### 5.4 Panneau Paramètres
 
-Tiroir de droite, largeur 340 px, hauteur totale, fond `bg`, bordure gauche 1 px soft, animation d'entrée 160 ms (`translateX`). Fermeture : bouton croix, `Échap`, clic sur le voile. Le voile est un `background-color: var(--bg)` à `opacity: 0.6` : aucune couleur hors palette n'est introduite.
+Tiroir de droite, largeur 340 px, hauteur totale, fond `bg`, bordure gauche 1 px soft, animation d'entrée 180 ms (glissement `translateX(100%)` → 0). Le voile se fond simultanément (0 → opacité 0.6) : c'est un `background-color: var(--bg)` à `opacity: 0.6`, aucune couleur hors palette. Fermeture : bouton croix (infobulle « Fermer »), `Échap`, clic sur le voile.
 
 Contenu :
 
@@ -248,13 +252,13 @@ Contenu :
 2. **Mises à jour** — dernière vérification (date/heure locale) + bouton `Verifier maintenant`.
 3. **À propos** — `AHP Launcher {version}` et version de Tauri.
 
-Boutons secondaires : fond transparent, bordure 1 px soft, texte strong, sans rayon, 18 px monospace.
+Boutons secondaires : fond transparent, bordure 1 px soft, texte strong, sans rayon, 14 px monospace.
 
-Messages de confirmation (« Dossier vidé ») en 18 px soft, sans toast.
+Messages de confirmation (« Dossier vidé ») en 14 px soft, sans toast.
 
 ### 5.5 Bannière d'erreur
 
-Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 12/16, texte 18 px soft, action `Réessayer` en strong souligné. Une seule bannière à la fois, priorité à l'erreur la plus récente.
+Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 12/16, texte 14 px soft, action `Réessayer` en strong souligné. Une seule bannière à la fois, priorité à l'erreur la plus récente.
 
 ---
 

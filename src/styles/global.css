@@ -29,6 +29,22 @@
   --font-mono: "Consolas", "JetBrains Mono", ui-monospace, monospace;
   --font-logo: "Syne", "Bahnschrift", sans-serif;
   --default-transition-duration: 120ms;
+  --animate-panel-in: panel-in 180ms ease-out;
+  --animate-veil-in: veil-in 180ms ease-out;
+}
+
+/* Entrée discrète du tiroir Paramètres : glissement depuis la droite, et voile
+   qui se fond depuis 0 vers son opacité de base (0.6). */
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @layer base {
@@ -80,5 +96,18 @@
 
   ::-webkit-scrollbar-thumb {
     background: var(--text-soft);
+  }
+}
+
+/* Respecte la préférence système « réduire les animations » : on neutralise
+   transitions et animations plutôt que de les supprimer (les états finaux
+   restent identiques). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
