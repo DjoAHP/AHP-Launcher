@@ -152,6 +152,7 @@ mod tests {
             name_prefix: "Screen".into(),
             name_suffix: "Capt".into(),
             description: "Capture".into(),
+            description_long: None,
             repo: "DjoAHP/ScreenCapt".into(),
             asset_patterns: vec!["*.msi".into()],
             detect: DetectConfig {
@@ -195,6 +196,7 @@ mod tests {
             name_prefix: "Introuvable".into(),
             name_suffix: "Zzz".into(),
             description: "Absent".into(),
+            description_long: None,
             repo: "DjoAHP/Absent".into(),
             asset_patterns: vec!["*.msi".into()],
             detect: DetectConfig {
