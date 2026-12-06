@@ -114,6 +114,7 @@ export function mockCatalog(): Catalog {
       namePrefix: app.namePrefix,
       nameSuffix: app.nameSuffix,
       description: app.description,
+      descriptionLong: (app as { descriptionLong?: string }).descriptionLong ?? null,
       repoUrl: `https://github.com/${app.repo}`,
       latestVersion: latest,
       installedVersion,

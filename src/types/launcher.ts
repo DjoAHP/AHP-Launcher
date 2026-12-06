@@ -14,6 +14,8 @@ export interface AppInfo {
   namePrefix: string;
   nameSuffix: string;
   description: string;
+  /** Texte long affiché en infobulle au survol de la description (barre de titre). */
+  descriptionLong?: string | null;
   repoUrl: string;
   latestVersion: string | null;
   installedVersion: string | null;

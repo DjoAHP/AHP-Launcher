@@ -1,6 +1,8 @@
 interface TooltipProps {
   label: string;
   side?: "top" | "bottom";
+  /** Texte long : retour à la ligne sur une largeur fixe au lieu d'une seule ligne. */
+  multiline?: boolean;
 }
 
 /**
@@ -10,13 +12,16 @@ interface TooltipProps {
  * Décorative (`aria-hidden`) : le texte accessible reste porté par l'`aria-label`
  * du bouton hôte, jamais dupliqué pour les lecteurs d'écran.
  */
-export function Tooltip({ label, side = "top" }: TooltipProps) {
+export function Tooltip({ label, side = "top", multiline = false }: TooltipProps) {
   const position = side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-1.5";
+  const box = multiline
+    ? "w-[220px] whitespace-normal text-left leading-[1.35]"
+    : "whitespace-nowrap leading-none";
 
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 whitespace-nowrap border border-soft/60 bg-bg px-2 py-1 text-[12px] leading-none text-soft opacity-0 transition-opacity delay-100 duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 ${position}`}
+      className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 border border-soft/60 bg-bg px-2 py-1 text-[12px] text-soft opacity-0 transition-opacity delay-100 duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 ${box} ${position}`}
     >
       {label}
     </span>

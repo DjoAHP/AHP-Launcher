@@ -54,6 +54,7 @@ pub struct AppInfo {
     pub name_prefix: String,
     pub name_suffix: String,
     pub description: String,
+    pub description_long: Option<String>,
     pub repo_url: String,
     pub latest_version: Option<String>,
     pub installed_version: Option<String>,
@@ -197,6 +198,7 @@ async fn build_catalog(
             name_prefix: config.name_prefix.clone(),
             name_suffix: config.name_suffix.clone(),
             description: config.description.clone(),
+            description_long: config.description_long.clone(),
             repo_url: entry
                 .map(|entry| entry.repo_url.clone())
                 .unwrap_or_else(|| format!("https://github.com/{}", config.repo)),

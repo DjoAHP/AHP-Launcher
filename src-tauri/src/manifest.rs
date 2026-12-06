@@ -15,6 +15,7 @@ pub struct AppConfig {
     pub name_prefix: String,
     pub name_suffix: String,
     pub description: String,
+    pub description_long: Option<String>,
     pub repo: String,
     pub asset_patterns: Vec<String>,
     pub detect: DetectConfig,
@@ -99,6 +100,7 @@ mod tests {
             name_prefix: "Screen".into(),
             name_suffix: "Capt".into(),
             description: "Capture d'écran".into(),
+            description_long: None,
             repo: "DjoAHP/ScreenCapt".into(),
             asset_patterns: vec!["*.msi".into()],
             detect: DetectConfig {

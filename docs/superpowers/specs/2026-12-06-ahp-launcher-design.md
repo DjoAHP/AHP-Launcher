@@ -304,7 +304,8 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
       "slug": "logassist",
       "namePrefix": "Log",
       "nameSuffix": "Assist",
-      "description": "LogAssist est un assistant IA de bureau pour Windows conçu pour apprendre des logiciels. Il combine conversations persistées, fournisseurs LLM configurables et accès Web contrôlé via MCP (galerie de serveurs importables, TinyFish intégré).",
+      "description": "Assistant IA de bureau pour Windows dédié à l'apprentissage des logiciels.",
+      "descriptionLong": "LogAssist est un assistant IA de bureau pour Windows conçu pour apprendre des logiciels. Il combine conversations persistées, fournisseurs LLM configurables et accès Web contrôlé via MCP (galerie de serveurs importables, TinyFish intégré).",
       "repo": "DjoAHP/LogAssist",
       "assetPatterns": ["*_x64_en-US.msi"],
       "detect": { "displayName": "LogAssist" },
@@ -318,7 +319,7 @@ Note : l'asset `LogAssist_3.5.2_x64_en-US.msi.sig` publié par le dépôt n'est 
 
 Règles :
 
-- Descriptions corrigées (accents et apostrophes), conformément à la décision utilisateur.
+- `description` est le texte court affiché sur la carte (limité à 3 lignes par `line-clamp`). `descriptionLong` est un champ **optionnel** (absent = pas de bulle) : s'il est présent, il est révélé en infobulle au survol de la description. Le champ est ignoré par `serde` quand absent (`Option`).
 - `assetPatterns` est ordonné : le premier motif qui correspond **exactement à un** asset gagne.
 - Zéro correspondance → `ASSET_NOT_FOUND`. Plusieurs correspondances pour un même motif → `ASSET_AMBIGUOUS`. Aucun choix silencieux.
 - `executable` est un indice de repli, pas la source de vérité.

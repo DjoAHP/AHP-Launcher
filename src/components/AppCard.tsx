@@ -2,6 +2,7 @@ import { APP_LOGOS } from "../assets/logos";
 import type { AppInfo, CardRuntime } from "../types/launcher";
 import { DownloadButton } from "./DownloadButton";
 import { GithubLink } from "./GithubLink";
+import { Tooltip } from "./Tooltip";
 
 interface AppCardProps {
   app: AppInfo;
@@ -81,9 +82,18 @@ export function AppCard({ app, loading, runtime, onInstall, onLaunch, onOpenRepo
             {app.namePrefix}
             <span className="text-accent">{app.nameSuffix}</span>
           </h2>
-          <p className="mt-2 line-clamp-3 text-[clamp(13px,4.13cqw,18px)] font-light leading-[1.25] text-soft">
-            {app.description}
-          </p>
+          {app.descriptionLong ? (
+            <div className="group relative mt-2">
+              <p className="line-clamp-3 text-[clamp(13px,4.13cqw,18px)] font-light leading-[1.25] text-soft">
+                {app.description}
+              </p>
+              <Tooltip label={app.descriptionLong} multiline side="bottom" />
+            </div>
+          ) : (
+            <p className="mt-2 line-clamp-3 text-[clamp(13px,4.13cqw,18px)] font-light leading-[1.25] text-soft">
+              {app.description}
+            </p>
+          )}
           {runtime.message ? (
             <p className="mt-2 text-[14px] leading-tight text-soft">{runtime.message}</p>
           ) : null}
