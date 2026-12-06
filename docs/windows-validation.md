@@ -54,7 +54,7 @@ npm run dev
 ```
 
 - [ ] Le serveur affiche `http://localhost:1420/`.
-- [ ] Ouvrir ce lien : les **3 cartes** apparaissent (ScreenCapt / VaultDev / ToneLab), avec versions `0.2.1`, `1.2.0`, `2.9.14`.
+- [ ] Ouvrir ce lien : les **4 cartes** apparaissent (ScreenCapt / VaultDev / ToneLab / LogAssist), avec versions `0.2.1`, `1.2.0`, `2.9.14`, `3.5.2`.
 - [ ] L'engrenage ouvre le panneau Paramètres ; `Échap` le ferme ; clic sur le voile le ferme.
 - [ ] Cliquer « Télécharger » sur une carte : la progression défile, la carte passe « Installé ».
 - [ ] Test d'échec mock : ouvrir `http://localhost:1420/?fail=vaultdev`, cliquer Télécharger sur VaultDev → **bannière d'erreur** rouge/soft en haut, bouton « Réessayer ».
@@ -73,21 +73,21 @@ cargo test
 ```
 
 - [ ] La première compilation télécharge les dépendances (plusieurs minutes, normal).
-- [ ] **26 tests** passent (`test result: ok. 26 passed`), 0 échec.
+- [ ] **29 tests** passent (`test result: ok. 29 passed`), 0 échec.
 
 Détail attendu par module :
 
 | Module | Tests |
 |---|---|
-| `asset` | 5 |
+| `asset` | 6 |
 | `error` | 2 |
 | `github` | 4 |
 | `installer` | 1 |
 | `manifest` | 4 |
-| `registry` | 3 |
+| `registry` | 5 |
 | `settings` | 2 |
 | `version` | 5 |
-| **Total** | **26** |
+| **Total** | **29** |
 
 - [ ] Formatage propre (optionnel) : `cargo fmt --check` ne signale rien.
 
@@ -112,18 +112,73 @@ Puis, manuellement (critères d'acceptation de la spec §12.4) :
 
 - [ ] **Drag** : glisser la barre de titre déplace la fenêtre.
 - [ ] **Réduire / Agrandir / Fermer** fonctionnent ; le **double-clic** sur la barre agrandit/restaure.
-- [ ] Les **3 cartes** affichent les **dernières versions GitHub réelles** (pas celles du mock).
-- [ ] **Installer VaultDev** : clic « Télécharger » →
+- [ ] Les **4 cartes** affichent les **dernières versions GitHub réelles** (pas celles du mock).
+- [ ] **Installer VaultDev** (l'installeur choisi doit être le **`.msi`**, règle « `.msi` d'abord ») : clic « Télécharger » →
   - [ ] la fenêtre se **réduit**,
-  - [ ] l'installeur Windows apparaît,
+  - [ ] l'installeur Windows apparaît (fenêtre **msiexec** + UAC),
   - [ ] à la fin, la fenêtre **revient au premier plan**,
-  - [ ] le bouton devient **« Lancer »** et affiche **« Installé v1.2.0 »**.
+  - [ ] le bouton devient **« Lancer »** et affiche **« Installé v1.2.0 »** (version de la release testée).
 - [ ] **Relancer** le launcher (`Ctrl+C` puis `npm run tauri dev`) : VaultDev reste « Lancer » (état lu du **registre**, pas de la mémoire).
 - [ ] Clic sur l'icône **GitHub** d'une carte : le navigateur ouvre le bon dépôt.
 - [ ] **Paramètres** : changer le dossier, fermer, relancer → le dossier est **persisté**.
 - [ ] **Hors-ligne** : couper le Wi-Fi puis relancer → **bannière d'erreur**, et une app **déjà installée** reste lançable avec le cache.
 
 Noter tout écart (visuel, texte, comportement) : on en fera la liste pour l'itération.
+
+---
+
+## Étape 3bis — Protocole de test du système de mise à jour
+
+Objectif : vérifier **bout en bout** qu'une nouvelle release publiée sur un dépôt
+est détectée, proposée, installée, puis re-détectée.
+
+Exemple avec **VaultDev** (dépôt `DjoAHP/VaultDev`), mais valable pour les quatre.
+
+### Ce qu'il faut savoir avant de commencer
+
+| Point | Où / quoi |
+|---|---|
+| **Rafraîchir le catalogue** | Engrenage → section « Mises à jour » → bouton **« Vérifier maintenant »**. C'est le **seul** moyen de forcer un re-fetch (sinon cache de **15 min**). |
+| **Version affichée (en-tête de carte)** | Vient de GitHub (`releases/latest`), **hors** pré-release/draft. |
+| **Version « Installé vX » (sous la carte)** | Vient du **registre Windows** (clé Uninstall). |
+| **Vérification d'intégrité** | **Stricte** : si l'asset n'a pas de `digest` `sha256:`, l'installation échoue (« Fichier corrompu »). GitHub génère le digest à l'upload → normalement présent. |
+| **Installeur MSI** | Exécuté via `msiexec /i` → fenêtre standard + **UAC**. Code `0` = succès, `1`/`1602` = annulé. |
+| **`.msi` d'abord** | Si la release publie un `.msi` **et** un `.exe`, le `.msi` est choisi (règle du manifeste). |
+
+> ⚠️ `apps.json` est **embarqué à la compilation**. Après toute modification du
+> manifeste (ex. réordonner les `assetPatterns`), il faut **relancer**
+> `npm run tauri dev` pour que le changement prenne effet.
+
+### Étapes
+
+**0 — État de départ.** La carte VaultDev affiche l'en-tête de la release courante
+(ex. `v1.2.0`), la ligne `Installé v1.2.0`, et le bouton **« Lancer »** (preuve que
+la détection registre fonctionne).
+
+**1 — Publier une nouvelle version** (côté dépôt) :
+- [ ] Bump la version de VaultDev et crée une **release GitHub** (ex. tag `v1.3.0`).
+- [ ] Garde la **convention de nommage** des assets : `VaultDev_1.3.0_x64_en-US.msi`
+  (et/ou `VaultDev_1.3.0_x64-setup.exe`).
+
+**2 — Forcer la détection.** Engrenage → **« Vérifier maintenant »**.
+
+- [ ] En-tête de la carte : passe de `v1.2.0` à **`v1.3.0`**.
+- [ ] Ligne installé : reste `Installé v1.2.0`.
+- [ ] Bouton : passe de **« Lancer »** à **« Mettre à jour »**.
+
+**3 — Mettre à jour.** Clic **« Mettre à jour »** :
+- [ ] Le bouton défile `%`, `Vérification…`, `Installation…`.
+- [ ] Fenêtre **msiexec** + invite **UAC** → accepter.
+- [ ] Après installation : `Installé v1.3.0` + bouton **« Lancer »**.
+
+**4 — Lancer.** Clic **« Lancer »** → VaultDev s'ouvre.
+
+### Messages d'erreur et leur cause
+
+- `Aucun fichier Windows correspondant dans la version vX` → nom d'asset non conforme au motif.
+- `Fichier corrompu (empreinte invalide)` → asset sans `digest` `sha256:`.
+- `Installation terminée mais introuvable dans le registre` → entrée de registre absente.
+- `Impossible de localiser l'exécutable` → résolution d'exe à revoir (voir §6 de `AGENTS.md`).
 
 ---
 
