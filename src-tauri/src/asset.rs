@@ -86,6 +86,19 @@ mod tests {
     }
 
     #[test]
+    fn picks_real_tonelab_asset() {
+        // Noms réels de la release courante (`releases/latest`), figés ici pour
+        // verrouiller la convention actuelle : le motif doit ignorer le `.deb`
+        // Linux et ne retenir que l'installeur Windows.
+        let assets = vec![
+            "ToneLab-2.9.14_linux.deb".to_string(),
+            "ToneLab-2.9.14_windows.exe".to_string(),
+        ];
+        let patterns = vec!["*_windows.exe".to_string()];
+        assert_eq!(pick(&assets, &patterns).unwrap(), "ToneLab-2.9.14_windows.exe");
+    }
+
+    #[test]
     fn sanitizes_file_names() {
         assert_eq!(safe_filename("setup.exe").unwrap(), "setup.exe");
         assert!(safe_filename("../evil.exe").is_none());
