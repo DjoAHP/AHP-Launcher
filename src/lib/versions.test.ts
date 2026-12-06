@@ -17,6 +17,16 @@ describe("compareVersions", () => {
     expect(compareVersions("1.2", "1.2.0")).toBe(0);
     expect(compareVersions("1.2", "1.2.1")).toBe(-1);
   });
+
+  it("traite une version de registre en 4 segments", () => {
+    expect(compareVersions("1.0.0.0", "1.0.0")).toBe(0);
+    expect(compareVersions("1.0.0.1", "1.0.0")).toBe(0);
+    expect(statusFor("0.2.1.0", "0.2.1")).toBe("installed");
+  });
+
+  it("considère 1.2 comme antérieur à 1.2.1", () => {
+    expect(statusFor("1.2", "1.2.1")).toBe("update-available");
+  });
 });
 
 describe("statusFor", () => {
