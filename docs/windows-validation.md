@@ -73,13 +73,14 @@ cargo test
 ```
 
 - [ ] La première compilation télécharge les dépendances (plusieurs minutes, normal).
-- [ ] **29 tests** passent (`test result: ok. 29 passed`), 0 échec.
+- [ ] **31 tests** passent (`test result: ok. 31 passed`), 0 échec.
 
 Détail attendu par module :
 
 | Module | Tests |
 |---|---|
 | `asset` | 6 |
+| `commands` | 2 |
 | `error` | 2 |
 | `github` | 4 |
 | `installer` | 1 |
@@ -87,7 +88,7 @@ Détail attendu par module :
 | `registry` | 5 |
 | `settings` | 2 |
 | `version` | 5 |
-| **Total** | **29** |
+| **Total** | **31** |
 
 - [ ] Formatage propre (optionnel) : `cargo fmt --check` ne signale rien.
 
@@ -182,6 +183,30 @@ la détection registre fonctionne).
 
 ---
 
+## Étape 3ter — Auto-mise à jour du launcher
+
+Objectif : vérifier bout en bout que le launcher met **lui-même** à jour.
+
+**Prérequis** : la clé publique est renseignée dans `plugins.updater.pubkey`, et
+une release `v0.1.0` a été publiée **avec** `latest.json` (voir `docs/releasing.md`).
+
+1. Installer le launcher **v0.1.0** via son installeur (`-setup.exe` ou `.msi`)
+   — l'updater s'appuie sur le mode d'installation réel.
+2. Publier une release **v0.2.0** (mêmes procédure et assets).
+3. Lancer le launcher **v0.1.0** installé.
+
+- [ ] Un bandeau en haut affiche « Une mise à jour est disponible : v0.1.0 → v0.2.0 ».
+- [ ] Clic « Mettre à jour » : le bouton défile `%` puis « Installation… ».
+- [ ] L'installeur s'exécute (mode passif + UAC) ; le launcher se ferme.
+- [ ] La **v0.2.0** se relance ; le bandeau a disparu.
+- [ ] Hors ligne (Wi-Fi coupé) : **aucun** bandeau, l'app reste utilisable.
+- [ ] Paramètres → « Vérifier les mises à jour du launcher » : « Vous utilisez la dernière version. »
+
+> En mode `npm run tauri dev`, l'app n'est pas « installée » : la mise à jour
+> réelle doit se tester depuis une version installée.
+
+---
+
 ## Étape 4 — Build de production (installeur NSIS)
 
 À ne faire qu'après validation du dev.
@@ -224,7 +249,7 @@ Avec ça, je corrige le point précis, on re-teste, puis on passe à l'itératio
 ## Rappel — ce qui est déjà validé en WSL
 
 - TypeScript : `npm run typecheck` OK.
-- Front : **43 tests** Vitest verts (`npm test`).
+- Front : **68 tests** Vitest verts (`npm test`).
 - Build web : `npm run build` OK ; palette verrouillée (aucune couleur hors tokens).
 - Métriques UI mesurées conformes au design : barre 60 px, logo 37 px, « AHP » 600,
   grille 3×576 / gap 32 / marge 64, carte rayon 12 px et 360 px, version `#27a4c1`,

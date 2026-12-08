@@ -259,6 +259,19 @@ Aucun résultat → `EXE_NOT_FOUND` (« Lance l'application depuis le menu Déma
 
 ---
 
+## 6bis. Auto-mise à jour du launcher
+
+- Mécanisme : `tauri-plugin-updater` (officiel), piloté **côté Rust** via les
+  commandes `check_launcher_update` / `install_launcher_update` et l'événement
+  `launcher://update-progress`. Le webview **n'a aucune permission `updater:*`**.
+- Endpoint : `https://github.com/DjoAHP/AHP-Launcher/releases/latest/download/latest.json`.
+- Chaque release doit publier les installeurs **+ leurs `.sig`** + `latest.json`
+  (voir `docs/releasing.md`). La clé privée de signature (`*.key`) ne se committe
+  jamais. Sa perte rend toute future mise à jour impossible.
+- Mode d'installation Windows : `passive` (petite fenêtre de progression, UAC).
+
+---
+
 ## 7. Vérifications — ce qu'on peut prouver, et où
 
 ### En WSL (avant chaque commit)
