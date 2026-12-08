@@ -1565,11 +1565,19 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { buildLatestJson } from "../src/lib/latestJson";
 
-/** Renvoie l'unique fichier d'un dossier dont le nom finit par `suffix`. */
-function findOne(dir: string, suffix: string): string {
-  const matches = readdirSync(dir).filter((name) => name.endsWith(suffix));
+/**
+ * Renvoie l'unique fichier d'un dossier dont le nom finit par `suffix` **et**
+ * contient la version cible. Le dossier `bundle` accumule les builds successifs
+ * (v0.1.0, v0.2.0…) : filtrer sur `_${version}_` évite de confondre les versions.
+ */
+function findOne(dir: string, suffix: string, version: string): string {
+  const matches = readdirSync(dir).filter(
+    (name) => name.endsWith(suffix) && name.includes(`_${version}_`),
+  );
   if (matches.length !== 1) {
-    throw new Error(`Attendu 1 fichier « ${suffix} » dans ${dir}, trouvé ${matches.length}.`);
+    throw new Error(
+      `Attendu 1 fichier « ${suffix} » pour la version ${version} dans ${dir}, trouvé ${matches.length}.`,
+    );
   }
   return join(dir, matches[0]);
 }
@@ -1583,8 +1591,8 @@ const version =
   process.argv[3] ??
   (JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")) as { version: string }).version;
 
-const setupExe = findOne(join(bundleDir, "nsis"), "-setup.exe");
-const msi = findOne(join(bundleDir, "msi"), ".msi");
+const setupExe = findOne(join(bundleDir, "nsis"), "-setup.exe", version);
+const msi = findOne(join(bundleDir, "msi"), ".msi", version);
 
 const json = buildLatestJson({
   version,
