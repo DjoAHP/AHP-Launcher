@@ -1,11 +1,22 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { Catalog, InstallOutcome, InstallProgress, Settings } from "../types/launcher";
+import type {
+  Catalog,
+  InstallOutcome,
+  InstallProgress,
+  LauncherUpdate,
+  Settings,
+  UpdateProgress,
+} from "../types/launcher";
 import {
+  MOCK_LAUNCHER_VERSION,
   mockCatalog,
+  mockCheckLauncherUpdate,
   mockInstall,
+  mockInstallLauncherUpdate,
   mockListen,
+  mockListenUpdate,
   mockOpenRepo,
   mockPickDownloadDir,
   mockSetDownloadDir,
@@ -43,6 +54,12 @@ export interface LauncherApi {
    * Si c'est le cas, le handler est retiré dès son enregistrement effectif.
    */
   onInstallProgress(handler: (progress: InstallProgress) => void): () => void;
+  /** Vérifie l'existence d'une nouvelle version du launcher (null si à jour). */
+  checkLauncherUpdate(): Promise<LauncherUpdate | null>;
+  /** Télécharge, vérifie et installe la mise à jour, puis relance (Windows). */
+  installLauncherUpdate(): Promise<void>;
+  /** Abonnement aux progressions de mise à jour (désabonnement synchrone). */
+  onUpdateProgress(handler: (progress: UpdateProgress) => void): () => void;
 }
 
 export const launcher: LauncherApi = {
@@ -119,7 +136,7 @@ export const launcher: LauncherApi = {
 
   async getLauncherVersion() {
     if (!hasTauriInternals()) {
-      return "0.1.0";
+      return MOCK_LAUNCHER_VERSION;
     }
     return invoke<string>("get_launcher_version");
   },
@@ -150,6 +167,52 @@ export const launcher: LauncherApi = {
       (error: unknown) => {
         // Un échec d'abonnement ne doit pas produire de rejet non géré.
         console.error("Abonnement aux progressions impossible :", messageOf(error));
+        cancelled = true;
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  },
+
+  async checkLauncherUpdate() {
+    if (!hasTauriInternals()) {
+      return mockCheckLauncherUpdate();
+    }
+    return invoke<LauncherUpdate | null>("check_launcher_update");
+  },
+
+  async installLauncherUpdate() {
+    if (!hasTauriInternals()) {
+      return mockInstallLauncherUpdate();
+    }
+    return invoke<void>("install_launcher_update");
+  },
+
+  onUpdateProgress(handler) {
+    if (!hasTauriInternals()) {
+      return mockListenUpdate(handler);
+    }
+
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+
+    const ready = listen<UpdateProgress>("launcher://update-progress", (event) =>
+      handler(event.payload),
+    );
+
+    void ready.then(
+      (dispose) => {
+        if (cancelled) {
+          dispose();
+          return;
+        }
+        stop = dispose;
+      },
+      (error: unknown) => {
+        console.error("Abonnement aux mises à jour impossible :", messageOf(error));
         cancelled = true;
       },
     );
