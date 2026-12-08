@@ -45,7 +45,7 @@
       "endpoints": [
         "https://github.com/DjoAHP/AHP-Launcher/releases/latest/download/latest.json"
       ],
-      "pubkey": "REMPLACER_PAR_LA_CLE_PUBLIQUE",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ2NjgxMTk4QjIwNEIxQ0YKUldUUHNRU3ltQkZvMWhwdHgvaTFIbU9tOWFaUkVNVU9EVnZpSk1ITEZ5c0Z3MkQzTGEzaitML0QK",
       "windows": { "installMode": "passive" }
     }
   }
