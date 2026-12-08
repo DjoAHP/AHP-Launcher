@@ -30,7 +30,8 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": ["nsis", "msi"],
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -38,5 +39,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/DjoAHP/AHP-Launcher/releases/latest/download/latest.json"
+      ],
+      "pubkey": "REMPLACER_PAR_LA_CLE_PUBLIQUE",
+      "windows": { "installMode": "passive" }
+    }
   }
 }
