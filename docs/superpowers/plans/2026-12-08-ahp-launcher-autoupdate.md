@@ -1759,7 +1759,7 @@ git commit -m "docs: procédure de release et validation de l'auto-mise à jour"
 
 ## Task 10 : Vérification finale (WSL puis Windows)
 
-- [ ] **Step 1 : Suite complète et garde-fous en WSL**
+- [x] **Step 1 : Suite complète et garde-fous en WSL**
 
 Run :
 
@@ -1772,40 +1772,69 @@ grep -rnoE '(bg|text|border)-\[#[0-9a-fA-F]{3,8}\]' src/ | wc -l
 
 Attendu : typecheck vert, tous les tests verts, build réussi, et le `grep`
 renvoie **0** (aucune couleur hors palette).
+→ **Validé** : typecheck vert, **69** tests verts, build réussi, `grep` = **0**.
 
-- [ ] **Step 2 : Contrôle visuel (Playwright, optionnel)**
+- [x] **Step 2 : Contrôle visuel (Playwright, optionnel)**
 
 Run : `node scripts/screenshots.mjs` (avec un serveur Vite sur le port dédié, voir
 `AGENTS.md` §7) en ouvrant `http://localhost:5199/?update=1` pour capturer le bandeau.
+→ Non requis : le bandeau a été validé sur la version **installée** (Step 4).
 
-- [ ] **Step 3 : Validation Rust/tauri sous Windows**
+- [x] **Step 3 : Validation Rust/tauri sous Windows**
 
 Run (PowerShell) : `cargo test --manifest-path src-tauri/Cargo.toml` puis
 `npm run tauri dev`. Attendu : 31 tests verts, fenêtre ouverte.
+→ **Validé** par l'utilisateur sous PowerShell.
 
-- [ ] **Step 4 : Protocole réel de mise à jour**
+- [x] **Step 4 : Protocole réel de mise à jour**
 
 Suivre l'« Étape 3ter » de `docs/windows-validation.md` : publier v0.1.0, puis
 v0.2.0, et vérifier le bandeau, l'installation et la relance.
+→ **Validé** : les 6 cases de l'Étape 3ter sont vertes (bandeau, installation,
+relance, hors ligne, bouton manuel).
 
-- [ ] **Step 5 : Créer le dépôt et publier**
+- [x] **Step 5 : Créer le dépôt et publier**
 
 ```bash
 gh repo create DjoAHP/AHP-Launcher --public --source=. --remote=origin
-git push -u origin feat/launcher-v0.1.0
+git push -u origin main           # branche par défaut = main
 ```
 
-Puis créer la release `v0.1.0` avec les artefacts (voir `docs/releasing.md`).
+Puis créer les releases `v0.1.0` **et** `v0.2.0` avec les artefacts
+(2 installeurs + 2 `.sig` + `latest.json`, voir `docs/releasing.md`).
+→ **Validé** : dépôt public, `main` par défaut, `v0.2.0` en *Latest*.
 
 ---
 
 ## Critères d'acceptation (rappel de la spec §10.5)
 
-1. `npm run typecheck`, `npm test`, `npm run build` passent en WSL.
-2. Sous Windows, `cargo test` passe (29 + 2 tests).
-3. `capabilities/default.json` ne contient **aucune** permission `updater:*`.
-4. Release `v0.1.0` publiée : 2 installeurs + 2 `.sig` + `latest.json`.
-5. Avec une release `v0.2.0` : le bandeau affiche « v0.1.0 → v0.2.0 » au lancement.
-6. Clic « Mettre à jour » → progression → installeur passif → fermeture → relance.
-7. Hors ligne : aucun bandeau.
-8. Paramètres → « Vérifier les mises à jour du launcher » affiche le bon état.
+1. ✅ `npm run typecheck`, `npm test`, `npm run build` passent en WSL.
+2. ✅ Sous Windows, `cargo test` passe (29 + 2 tests = **31**).
+3. ✅ `capabilities/default.json` ne contient **aucune** permission `updater:*`.
+4. ✅ Releases `v0.1.0` **et** `v0.2.0` publiées : 2 installeurs + 2 `.sig` + `latest.json` chacune.
+5. ✅ Avec `v0.2.0` : le bandeau affiche « v0.1.0 → v0.2.0 » au lancement.
+6. ✅ Clic « Mettre à jour » → progression → installeur passif → fermeture → relance.
+7. ✅ Hors ligne : aucun bandeau.
+8. ✅ Paramètres → « Vérifier les mises à jour du launcher » affiche le bon état.
+
+---
+
+## Statut de validation
+
+**Toutes les tâches sont exécutées et validées (2026-12-08).**
+
+- WSL : `typecheck`, **69** tests Vitest, `build`, palette hors charte = 0.
+- Windows (PowerShell) : `cargo test` (**31** tests), `npm run tauri dev`.
+- Publique : `DjoAHP/AHP-Launcher`, branche par défaut `main`, releases `v0.1.0`
+  et `v0.2.0` (Latest).
+- Crypto : signatures minisign des binaires `v0.2.0` **vérifiées** contre la clé
+  publique de `tauri.conf.json` (Ed25519 / BLAKE2b-512).
+- Protocole réel de mise à jour : **validé** (Étape 3ter de `docs/windows-validation.md`).
+
+### Écarts code ↔ plan constatés à l'exécution
+
+1. **GitHub refuse l'espace dans un nom d'asset** → remplacé par un point.
+   `githubAssetName()` (commit `22f8501`) aligne les URLs du manifeste. Sans lui,
+   les URLs `%20` renvoyaient **404**.
+2. **`findOne()` échouait dès la 2ᵉ release** (le dossier `bundle` accumule les
+   versions) → filtrage sur `_<version>_` (commit `66a3693`).

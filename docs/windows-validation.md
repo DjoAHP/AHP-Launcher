@@ -195,12 +195,15 @@ une release `v0.1.0` a été publiée **avec** `latest.json` (voir `docs/releasi
 2. Publier une release **v0.2.0** (mêmes procédure et assets).
 3. Lancer le launcher **v0.1.0** installé.
 
-- [ ] Un bandeau en haut affiche « Une mise à jour est disponible : v0.1.0 → v0.2.0 ».
-- [ ] Clic « Mettre à jour » : le bouton défile `%` puis « Installation… ».
-- [ ] L'installeur s'exécute (mode passif + UAC) ; le launcher se ferme.
-- [ ] La **v0.2.0** se relance ; le bandeau a disparu.
-- [ ] Hors ligne (Wi-Fi coupé) : **aucun** bandeau, l'app reste utilisable.
-- [ ] Paramètres → « Vérifier les mises à jour du launcher » : « Vous utilisez la dernière version. »
+- [x] Un bandeau en haut affiche « Une mise à jour est disponible : v0.1.0 → v0.2.0 ».
+- [x] Clic « Mettre à jour » : le bouton défile `%` puis « Installation… ».
+- [x] L'installeur s'exécute (mode passif + UAC) ; le launcher se ferme.
+- [x] La **v0.2.0** se relance ; le bandeau a disparu.
+- [x] Hors ligne (Wi-Fi coupé) : **aucun** bandeau, l'app reste utilisable.
+- [x] Paramètres → « Vérifier les mises à jour du launcher » : « Vous utilisez la dernière version. »
+
+> **Validé le 2026-12-08** (releases `v0.1.0` → `v0.2.0`). Signatures minisign des
+> binaires `v0.2.0` vérifiées contre la clé publique de `tauri.conf.json`.
 
 > En mode `npm run tauri dev`, l'app n'est pas « installée » : la mise à jour
 > réelle doit se tester depuis une version installée.
