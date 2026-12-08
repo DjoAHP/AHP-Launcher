@@ -58,10 +58,14 @@ describe("mockInstallLauncherUpdate", () => {
       percent: 100,
     });
 
-    // Après désabonnement, plus aucun événement ne doit être délivré.
+    // Après désabonnement, une nouvelle simulation ne doit plus rien délivrer.
+    // On relance une mise à jour complète : si le listener n'était pas retiré,
+    // ses émissions repasseraient dans `events`.
     stop();
     const delivered = events.length;
-    await vi.advanceTimersByTimeAsync(5_000);
+    const runningAgain = mockInstallLauncherUpdate();
+    await vi.advanceTimersByTimeAsync(10 * 80 + 600);
+    await runningAgain;
     expect(events).toHaveLength(delivered);
 
     vi.useRealTimers();
