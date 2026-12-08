@@ -7,7 +7,9 @@ import type {
   InstallOutcome,
   InstallPhase,
   InstallProgress,
+  LauncherUpdate,
   Settings,
+  UpdateProgress,
 } from "../types/launcher";
 
 /** Dernière version publiée, par slug. La clé typée force l'alignement sur l'union. */
@@ -196,4 +198,45 @@ export async function mockInstall(slug: string): Promise<InstallOutcome> {
 
   writeInstalled({ ...readInstalled(), [slug]: version });
   return { slug, installedVersion: version, cancelled: false };
+}
+
+/** Abonnés au mode navigateur pour la progression de mise à jour. */
+const updateListeners = new Set<(progress: UpdateProgress) => void>();
+
+/** `?update=1` force le mode navigateur à simuler une mise à jour disponible. */
+function wantsUpdate(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get("update") === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function mockCheckLauncherUpdate(): LauncherUpdate | null {
+  if (!wantsUpdate()) {
+    return null;
+  }
+  return { currentVersion: "0.1.0", version: "0.2.0", notes: null };
+}
+
+export function mockListenUpdate(handler: (progress: UpdateProgress) => void): () => void {
+  updateListeners.add(handler);
+  return () => {
+    updateListeners.delete(handler);
+  };
+}
+
+function emitUpdate(phase: "downloading" | "installing", downloaded: number, total: number): void {
+  const percent = total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : 0;
+  updateListeners.forEach((listener) => listener({ phase, downloaded, total, percent }));
+}
+
+export async function mockInstallLauncherUpdate(): Promise<void> {
+  const total = 2_000_000;
+  for (let step = 1; step <= 10; step += 1) {
+    emitUpdate("downloading", Math.round((total * step) / 10), total);
+    await sleep(80);
+  }
+  emitUpdate("installing", total, total);
+  await sleep(600);
 }

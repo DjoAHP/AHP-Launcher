@@ -55,3 +55,18 @@ export interface CardRuntime {
 }
 
 export const IDLE_RUNTIME: CardRuntime = { phase: "idle", percent: 0, message: null };
+
+export type UpdatePhase = "downloading" | "installing";
+
+export interface LauncherUpdate {
+  currentVersion: string;
+  version: string;
+  notes: string | null;
+}
+
+export interface UpdateProgress {
+  phase: UpdatePhase;
+  downloaded: number;
+  total: number;
+  percent: number;
+}
