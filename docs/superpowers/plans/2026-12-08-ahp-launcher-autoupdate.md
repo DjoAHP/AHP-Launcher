@@ -200,6 +200,17 @@ git add src/types/launcher.ts src/services/mock.ts src/services/mock.test.ts
 git commit -m "feat(front): contrat IPC et mock de mise à jour du launcher"
 ```
 
+> **Note d'exécution (revue qualité T1).** Trois retouches ont été appliquées
+> dans le commit `5005ebc` (voir aussi Task 2) :
+> 1. `mock.ts` : `emitUpdate(phase: UpdatePhase, …)` — on réutilise le type
+>    exporté plutôt qu'une union littérale.
+> 2. `mock.ts` : constante exportée `MOCK_LAUNCHER_VERSION = "0.1.0"`, utilisée
+>    aussi par `getLauncherVersion` dans `launcher.ts` (plus de littéral dupliqué).
+> 3. `mock.test.ts` : un 3ᵉ test couvre `mockListenUpdate` +
+>    `mockInstallLauncherUpdate` (paliers `downloading` croissants → `installing`
+>    à 100 %, silence après désabonnement). La suite de T1 compte donc **3 tests**,
+>    pas 2.
+
 ---
 
 ## Task 2 : Méthodes de service (`launcher.ts`)
