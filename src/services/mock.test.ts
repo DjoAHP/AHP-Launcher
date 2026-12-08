@@ -1,5 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { mockCheckLauncherUpdate } from "./mock";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  mockCheckLauncherUpdate,
+  mockInstallLauncherUpdate,
+  mockListenUpdate,
+} from "./mock";
+import type { UpdateProgress } from "../types/launcher";
 
 /** Remplace la query string sans recharger la page (jsdom). */
 function setSearch(search: string): void {
@@ -21,5 +26,44 @@ describe("mockCheckLauncherUpdate", () => {
       version: "0.2.0",
       notes: null,
     });
+  });
+});
+
+describe("mockInstallLauncherUpdate", () => {
+  it("émet dix paliers croissants puis l'installation, et se tait après désabonnement", async () => {
+    // `mockInstallLauncherUpdate` pilote sa cadence via `setTimeout` : les faux
+    // timers rendent l'attente déterministe et instantanée.
+    vi.useFakeTimers();
+
+    const events: UpdateProgress[] = [];
+    const stop = mockListenUpdate((progress) => events.push(progress));
+
+    const running = mockInstallLauncherUpdate();
+    // 10 paliers × 80 ms de téléchargement, puis 600 ms d'installation.
+    await vi.advanceTimersByTimeAsync(10 * 80 + 600);
+    await running;
+
+    const downloading = events.filter((event) => event.phase === "downloading");
+    expect(downloading).toHaveLength(10);
+    // Pourcentage strictement croissant : 10, 20, … 100.
+    downloading.forEach((event, index) => {
+      expect(event.percent).toBe((index + 1) * 10);
+    });
+
+    expect(events).toHaveLength(11);
+    expect(events[10]).toEqual({
+      phase: "installing",
+      downloaded: 2_000_000,
+      total: 2_000_000,
+      percent: 100,
+    });
+
+    // Après désabonnement, plus aucun événement ne doit être délivré.
+    stop();
+    const delivered = events.length;
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(events).toHaveLength(delivered);
+
+    vi.useRealTimers();
   });
 });

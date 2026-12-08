@@ -9,6 +9,7 @@ import type {
   InstallProgress,
   LauncherUpdate,
   Settings,
+  UpdatePhase,
   UpdateProgress,
 } from "../types/launcher";
 
@@ -203,6 +204,15 @@ export async function mockInstall(slug: string): Promise<InstallOutcome> {
 /** Abonnés au mode navigateur pour la progression de mise à jour. */
 const updateListeners = new Set<(progress: UpdateProgress) => void>();
 
+/**
+ * Version simulée du launcher en mode navigateur.
+ *
+ * Partagée avec `getLauncherVersion` pour que le mock et le service annoncent
+ * la même version : sinon un « à jour » / « mise à jour disponible » divergerait
+ * entre la fenêtre et la navigation web.
+ */
+export const MOCK_LAUNCHER_VERSION = "0.1.0";
+
 /** `?update=1` force le mode navigateur à simuler une mise à jour disponible. */
 function wantsUpdate(): boolean {
   try {
@@ -216,7 +226,7 @@ export function mockCheckLauncherUpdate(): LauncherUpdate | null {
   if (!wantsUpdate()) {
     return null;
   }
-  return { currentVersion: "0.1.0", version: "0.2.0", notes: null };
+  return { currentVersion: MOCK_LAUNCHER_VERSION, version: "0.2.0", notes: null };
 }
 
 export function mockListenUpdate(handler: (progress: UpdateProgress) => void): () => void {
@@ -226,7 +236,7 @@ export function mockListenUpdate(handler: (progress: UpdateProgress) => void): (
   };
 }
 
-function emitUpdate(phase: "downloading" | "installing", downloaded: number, total: number): void {
+function emitUpdate(phase: UpdatePhase, downloaded: number, total: number): void {
   const percent = total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : 0;
   updateListeners.forEach((listener) => listener({ phase, downloaded, total, percent }));
 }
