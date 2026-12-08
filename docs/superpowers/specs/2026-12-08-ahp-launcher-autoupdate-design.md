@@ -317,9 +317,11 @@ correspond à *comment l'app a été installée*) plus un repli :
 }
 ```
 
-> Les noms d'assets peuvent contenir des **espaces** (« AHP Launcher ») : les URL
-> doivent être **percent-encodées** (`%20`). Le script s'en charge ; à confirmer
-> sous Windows (§10).
+> **Piège vérifié** : GitHub **refuse l'espace** dans le nom d'un asset de
+> release — il le remplace par un **point** (`AHP Launcher…` → `AHP.Launcher…`,
+> constaté via l'API, y compris au renommage). Le script convertit donc le nom
+> local (`githubAssetName`) avant d'encoder l'URL : viser `%20` renvoie **404**.
+> Le manifeste doit pointer vers le nom **réellement stocké**.
 
 ### 7.4 Publication GitHub
 
@@ -422,7 +424,7 @@ au moment du build de release. Voir `docs/releasing.md`.
 | MSRV du plugin (Rust 1.94) > toolchain locale | Build impossible | `rustup update` sous Windows avant de commencer |
 | Relance auto non garantie (passive / NSIS `/R`) | L'app reste fermée après mise à jour | **À valider** par un vrai test ; sinon, lanceur détaché en repli |
 | Perte de la clé privée | Plus aucune mise à jour publiée | Sauvegarde hors dépôt, documentée |
-| Espaces dans le nom d'asset | URL du manifeste invalide | Script qui percent-encode ; vérifier le nom réel sous Windows |
+| Espaces dans le nom d'asset | URL du manifeste invalide (404) | GitHub remplace l'espace par un point ; `githubAssetName` aligne l'URL sur le nom stocké (**vérifié sur v0.1.0**) |
 | `latest.json` divergant des assets | `TargetsNotFound` | Généré par script à partir des `.sig` réels |
 | Mise à jour pendant l'usage | Fermeture inopinée de l'app | Comportement assumé (Windows impose la fermeture) et annoncé par le bandeau |
 

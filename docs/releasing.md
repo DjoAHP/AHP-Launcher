@@ -49,6 +49,11 @@ Dépôt public `DjoAHP/AHP-Launcher`, tag `v<version>`, release avec :
 - `AHP Launcher_<version>_x64_en-US.msi` + `.sig`
 - `latest.json`
 
+> ⚠️ **GitHub refuse l'espace dans les noms d'assets** : il le remplace par un
+> point (`AHP Launcher…` devient `AHP.Launcher…`). `latest.json` doit donc viser
+> le nom **réellement stocké** — c'est ce que fait `githubAssetName` dans le
+> générateur. Une URL `%20` renvoie **404**. Vérifié sur `v0.1.0`.
+
 L'endpoint `.../releases/latest/download/latest.json` lit le manifeste de la
 release la plus récente.
 

@@ -22,12 +22,25 @@ describe("buildLatestJson", () => {
     ]);
   });
 
-  it("encode les espaces des noms de fichiers", () => {
+  it("vise le nom d'asset GitHub (espaces → points)", () => {
+    // GitHub refuse l'espace dans un asset : il le remplace par un point.
     expect(json.platforms["windows-x86_64-nsis"].url).toBe(
-      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP%20Launcher_0.2.0_x64-setup.exe",
+      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP.Launcher_0.2.0_x64-setup.exe",
     );
     expect(json.platforms["windows-x86_64-msi"].url).toBe(
-      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP%20Launcher_0.2.0_x64_en-US.msi",
+      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP.Launcher_0.2.0_x64_en-US.msi",
+    );
+  });
+
+  it("n'altère pas un nom sans espace", () => {
+    const sansEspace = buildLatestJson({
+      version: "1.0.0",
+      pubDate: "2026-12-08T12:00:00Z",
+      nsis: { filename: "AHPLanceur_1.0.0_x64-setup.exe", signature: "s" },
+      msi: { filename: "AHPLanceur_1.0.0_x64_en-US.msi", signature: "s" },
+    });
+    expect(sansEspace.platforms["windows-x86_64-nsis"].url).toBe(
+      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v1.0.0/AHPLanceur_1.0.0_x64-setup.exe",
     );
   });
 

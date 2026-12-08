@@ -1451,12 +1451,25 @@ describe("buildLatestJson", () => {
     ]);
   });
 
-  it("encode les espaces des noms de fichiers", () => {
+  it("vise le nom d'asset GitHub (espaces → points)", () => {
+    // GitHub refuse l'espace dans un asset : il le remplace par un point.
     expect(json.platforms["windows-x86_64-nsis"].url).toBe(
-      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP%20Launcher_0.2.0_x64-setup.exe",
+      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP.Launcher_0.2.0_x64-setup.exe",
     );
     expect(json.platforms["windows-x86_64-msi"].url).toBe(
-      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP%20Launcher_0.2.0_x64_en-US.msi",
+      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v0.2.0/AHP.Launcher_0.2.0_x64_en-US.msi",
+    );
+  });
+
+  it("n'altère pas un nom sans espace", () => {
+    const sansEspace = buildLatestJson({
+      version: "1.0.0",
+      pubDate: "2026-12-08T12:00:00Z",
+      nsis: { filename: "AHPLanceur_1.0.0_x64-setup.exe", signature: "s" },
+      msi: { filename: "AHPLanceur_1.0.0_x64_en-US.msi", signature: "s" },
+    });
+    expect(sansEspace.platforms["windows-x86_64-nsis"].url).toBe(
+      "https://github.com/DjoAHP/AHP-Launcher/releases/download/v1.0.0/AHPLanceur_1.0.0_x64-setup.exe",
     );
   });
 
@@ -1500,18 +1513,29 @@ export interface LatestJson {
 }
 
 /**
+ * Nom sous lequel GitHub stocke réellement un asset de release.
+ *
+ * GitHub **refuse l'espace** dans le nom d'un asset : il le remplace par un
+ * point (constaté via l'API, y compris au renommage). Le fichier produit par
+ * Tauri contient un espace (`productName` = « AHP Launcher ») → l'URL du
+ * manifeste doit viser ce nom-là, sinon le téléchargement renvoie 404.
+ */
+export function githubAssetName(filename: string): string {
+  return filename.replaceAll(" ", ".");
+}
+
+/**
  * Construit le manifeste de mise à jour lu par `tauri-plugin-updater`.
  *
  * Les clés `windows-x86_64-nsis` / `windows-x86_64-msi` correspondent au mode
  * d'installation de l'app ; `windows-x86_64` sert de repli (dev, mode inconnu).
- * Les noms d'assets contiennent des espaces : ils sont percent-encodés.
  */
 export function buildLatestJson(input: LatestInput): LatestJson {
   const { version, pubDate, repo = "DjoAHP/AHP-Launcher", tag = `v${version}`, nsis, msi } = input;
   const base = `https://github.com/${repo}/releases/download/${tag}`;
   const entry = (asset: LatestAsset) => ({
     signature: asset.signature,
-    url: `${base}/${encodeURIComponent(asset.filename)}`,
+    url: `${base}/${encodeURIComponent(githubAssetName(asset.filename))}`,
   });
   const nsisEntry = entry(nsis);
   return {
@@ -1530,7 +1554,7 @@ export function buildLatestJson(input: LatestInput): LatestJson {
 - [ ] **Step 4 : Lancer le test et vérifier qu'il passe**
 
 Run : `npm test -- latestJson`
-Attendu : PASS (4 tests).
+Attendu : PASS (5 tests).
 
 - [ ] **Step 5 : Écrire le CLI**
 

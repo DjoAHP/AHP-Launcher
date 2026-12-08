@@ -22,18 +22,29 @@ export interface LatestJson {
 }
 
 /**
+ * Nom sous lequel GitHub stocke réellement un asset de release.
+ *
+ * GitHub **refuse l'espace** dans le nom d'un asset : il le remplace par un
+ * point (constaté via l'API, y compris au renommage). Le fichier produit par
+ * Tauri contient un espace (`productName` = « AHP Launcher ») → l'URL du
+ * manifeste doit viser ce nom-là, sinon le téléchargement renvoie 404.
+ */
+export function githubAssetName(filename: string): string {
+  return filename.replaceAll(" ", ".");
+}
+
+/**
  * Construit le manifeste de mise à jour lu par `tauri-plugin-updater`.
  *
  * Les clés `windows-x86_64-nsis` / `windows-x86_64-msi` correspondent au mode
  * d'installation de l'app ; `windows-x86_64` sert de repli (dev, mode inconnu).
- * Les noms d'assets contiennent des espaces : ils sont percent-encodés.
  */
 export function buildLatestJson(input: LatestInput): LatestJson {
   const { version, pubDate, repo = "DjoAHP/AHP-Launcher", tag = `v${version}`, nsis, msi } = input;
   const base = `https://github.com/${repo}/releases/download/${tag}`;
   const entry = (asset: LatestAsset) => ({
     signature: asset.signature,
-    url: `${base}/${encodeURIComponent(asset.filename)}`,
+    url: `${base}/${encodeURIComponent(githubAssetName(asset.filename))}`,
   });
   const nsisEntry = entry(nsis);
   return {
