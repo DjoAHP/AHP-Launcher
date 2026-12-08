@@ -7,6 +7,8 @@ const api = vi.hoisted(() => ({
   refreshVersions: vi.fn(),
   installApp: vi.fn(),
   onInstallProgress: vi.fn(),
+  checkLauncherUpdate: vi.fn(),
+  onUpdateProgress: vi.fn(),
 }));
 
 vi.mock("./services/launcher", () => ({
@@ -23,6 +25,9 @@ vi.mock("./services/launcher", () => ({
     setDownloadDir: vi.fn().mockResolvedValue({ downloadDir: "C:\\Downloads" }),
     openDownloadDir: vi.fn().mockResolvedValue(undefined),
     clearDownloads: vi.fn().mockResolvedValue(undefined),
+    checkLauncherUpdate: api.checkLauncherUpdate,
+    installLauncherUpdate: vi.fn().mockResolvedValue(undefined),
+    onUpdateProgress: api.onUpdateProgress,
   },
   messageOf: (error: unknown) => String(error),
   windowControls: {
@@ -76,6 +81,8 @@ beforeEach(() => {
     warning: null,
   });
   api.onInstallProgress.mockReset().mockReturnValue(() => {});
+  api.checkLauncherUpdate.mockReset().mockResolvedValue(null);
+  api.onUpdateProgress.mockReset().mockReturnValue(() => {});
 });
 
 describe("App", () => {
@@ -93,5 +100,17 @@ describe("App", () => {
     const settingsButton = screen.getByRole("button", { name: "Ouvrir les paramètres" });
     await userEvent.click(settingsButton);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("affiche le bandeau de mise à jour du launcher quand une version existe", async () => {
+    api.checkLauncherUpdate.mockResolvedValue({
+      currentVersion: "0.1.0",
+      version: "0.2.0",
+      notes: null,
+    });
+    render(<App />);
+    expect(
+      await screen.findByText("Une mise à jour est disponible : v0.1.0 → v0.2.0"),
+    ).toBeInTheDocument();
   });
 });

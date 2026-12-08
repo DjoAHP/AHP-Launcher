@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { launcher, messageOf } from "../services/launcher";
-import type { Settings } from "../types/launcher";
+import type { LauncherUpdate, Settings } from "../types/launcher";
 import { Tooltip } from "./Tooltip";
 
 const SECONDARY_BUTTON =
@@ -10,9 +10,15 @@ interface SettingsPanelProps {
   open: boolean;
   onClose: () => void;
   onRefresh: () => Promise<void>;
+  onCheckLauncherUpdate: () => Promise<LauncherUpdate | null>;
 }
 
-export function SettingsPanel({ open, onClose, onRefresh }: SettingsPanelProps) {
+export function SettingsPanel({
+  open,
+  onClose,
+  onRefresh,
+  onCheckLauncherUpdate,
+}: SettingsPanelProps) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [version, setVersion] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -101,6 +107,19 @@ export function SettingsPanel({ open, onClose, onRefresh }: SettingsPanelProps) 
     }
   }
 
+  async function checkLauncherUpdates() {
+    try {
+      const found = await onCheckLauncherUpdate();
+      setNote(
+        found
+          ? `Une mise à jour est disponible : v${found.currentVersion} → v${found.version}.`
+          : "Vous utilisez la dernière version.",
+      );
+    } catch (error) {
+      setNote(messageOf(error));
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end" onMouseDown={onClose} role="presentation">
       <div className="flex-1 animate-veil-in bg-bg opacity-60" />
@@ -152,6 +171,9 @@ export function SettingsPanel({ open, onClose, onRefresh }: SettingsPanelProps) 
             <h3 className="text-[14px] font-light uppercase tracking-[0.08em] text-soft">Mises à jour</h3>
             <button className={SECONDARY_BUTTON} onClick={() => void checkUpdates()} type="button">
               Vérifier maintenant
+            </button>
+            <button className={SECONDARY_BUTTON} onClick={() => void checkLauncherUpdates()} type="button">
+              Vérifier les mises à jour du launcher
             </button>
           </section>
 

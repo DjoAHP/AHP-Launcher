@@ -3,7 +3,9 @@ import { AppCard } from "./components/AppCard";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { StatusBanner } from "./components/StatusBanner";
 import { TitleBar } from "./components/TitleBar";
+import { UpdateBanner } from "./components/UpdateBanner";
 import { useCatalog } from "./hooks/useCatalog";
+import { useLauncherUpdate } from "./hooks/useLauncherUpdate";
 import { IDLE_RUNTIME } from "./types/launcher";
 
 export default function App() {
@@ -18,6 +20,7 @@ export default function App() {
     launch,
     openRepo,
   } = useCatalog();
+  const launcherUpdate = useLauncherUpdate();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -25,6 +28,17 @@ export default function App() {
       <TitleBar onOpenSettings={() => setSettingsOpen(true)} />
 
       <main className="flex-1 overflow-y-auto px-10 pt-10">
+        {launcherUpdate.update && !launcherUpdate.dismissed ? (
+          <UpdateBanner
+            error={launcherUpdate.installError}
+            onDismiss={launcherUpdate.dismiss}
+            onInstall={() => void launcherUpdate.install()}
+            percent={launcherUpdate.percent}
+            phase={launcherUpdate.phase}
+            update={launcherUpdate.update}
+          />
+        ) : null}
+
         {banner ? (
           <StatusBanner
             message={banner}
@@ -49,6 +63,7 @@ export default function App() {
       </main>
 
       <SettingsPanel
+        onCheckLauncherUpdate={launcherUpdate.check}
         onClose={() => setSettingsOpen(false)}
         onRefresh={refresh}
         open={settingsOpen}
