@@ -14,6 +14,7 @@ use crate::manifest::{self, AppConfig};
 use crate::registry::{self, InstalledApp};
 use crate::settings::{self, Settings};
 use crate::version;
+use tauri_plugin_updater::UpdaterExt;
 
 pub struct AppState {
     pub apps: Vec<AppConfig>,
@@ -89,6 +90,23 @@ pub struct InstallOutcome {
     pub cancelled: bool,
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LauncherUpdate {
+    pub current_version: String,
+    pub version: String,
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateProgress {
+    pub phase: String,
+    pub downloaded: u64,
+    pub total: u64,
+    pub percent: u8,
+}
+
 fn lock_error<T>(_: T) -> AppError {
     AppError::Unexpected("état verrouillé".into())
 }
@@ -111,6 +129,27 @@ fn emit_progress(
             percent,
         },
     );
+}
+
+fn emit_update_progress(app: &AppHandle, phase: &str, downloaded: u64, total: u64, percent: u8) {
+    let _ = app.emit(
+        "launcher://update-progress",
+        UpdateProgress {
+            phase: phase.to_string(),
+            downloaded,
+            total,
+            percent,
+        },
+    );
+}
+
+/// Pourcentage borné à 100, 0 si la taille totale est inconnue.
+pub(crate) fn update_percent(downloaded: u64, total: u64) -> u8 {
+    if total == 0 {
+        0
+    } else {
+        (((downloaded.min(total)) * 100) / total) as u8
+    }
 }
 
 async fn scan_installed(apps: &[AppConfig]) -> Result<Vec<(String, Option<InstalledApp>)>, AppError> {
@@ -442,4 +481,89 @@ pub fn clear_downloads(state: State<'_, AppState>) -> Result<(), AppError> {
 #[tauri::command]
 pub fn get_launcher_version(state: State<'_, AppState>) -> Result<String, AppError> {
     Ok(state.version.clone())
+}
+
+#[tauri::command]
+pub async fn check_launcher_update(app: AppHandle) -> Result<Option<LauncherUpdate>, AppError> {
+    let updater = app
+        .updater()
+        .map_err(|error| AppError::UpdateCheckFailed(error.to_string()))?;
+    let update = updater
+        .check()
+        .await
+        .map_err(|error| AppError::UpdateCheckFailed(error.to_string()))?;
+    Ok(update.map(|update| LauncherUpdate {
+        current_version: update.current_version,
+        version: update.version,
+        notes: update.body,
+    }))
+}
+
+#[tauri::command]
+pub async fn install_launcher_update(app: AppHandle) -> Result<(), AppError> {
+    let updater = app
+        .updater()
+        .map_err(|error| AppError::UpdateFailed(error.to_string()))?;
+    let update = updater
+        .check()
+        .await
+        .map_err(|error| AppError::UpdateFailed(error.to_string()))?
+        .ok_or_else(|| AppError::UpdateFailed("aucune mise à jour disponible".into()))?;
+
+    let mut last_emit = Instant::now() - Duration::from_millis(200);
+    let chunk_handle = app.clone();
+    let on_chunk = move |chunk: usize, total: Option<u64>| {
+        if last_emit.elapsed() >= Duration::from_millis(100) {
+            last_emit = Instant::now();
+            let total = total.unwrap_or(0);
+            let downloaded = chunk as u64;
+            emit_update_progress(
+                &chunk_handle,
+                "downloading",
+                downloaded,
+                total,
+                update_percent(downloaded, total),
+            );
+        }
+    };
+
+    let finish_handle = app.clone();
+    let on_finish = move || {
+        emit_update_progress(&finish_handle, "installing", 0, 0, 100);
+    };
+
+    // Sous Windows, `download_and_install` termine le process après avoir
+    // lancé l'installeur : on ne repasse donc pas forcément par le `Ok(())`.
+    update
+        .download_and_install(on_chunk, on_finish)
+        .await
+        .map_err(|error| AppError::UpdateFailed(error.to_string()))?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod update_tests {
+    use super::*;
+
+    #[test]
+    fn update_percent_bornes() {
+        assert_eq!(update_percent(0, 0), 0);
+        assert_eq!(update_percent(50, 100), 50);
+        assert_eq!(update_percent(100, 100), 100);
+        // Un dépassement ne doit jamais sortir de [0, 100].
+        assert_eq!(update_percent(200, 100), 100);
+    }
+
+    #[test]
+    fn serialise_launcher_update_en_camel_case() {
+        let value = serde_json::to_value(LauncherUpdate {
+            current_version: "0.1.0".into(),
+            version: "0.2.0".into(),
+            notes: Some("corrections".into()),
+        })
+        .unwrap();
+        assert_eq!(value["currentVersion"], "0.1.0");
+        assert_eq!(value["version"], "0.2.0");
+        assert_eq!(value["notes"], "corrections");
+    }
 }

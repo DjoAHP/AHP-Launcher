@@ -31,6 +31,10 @@ pub enum AppError {
     ManifestInvalid(String),
     #[error("Erreur interne : {0}.")]
     Unexpected(String),
+    #[error("Impossible de vérifier les mises à jour ({0}).")]
+    UpdateCheckFailed(String),
+    #[error("La mise à jour a échoué ({0}).")]
+    UpdateFailed(String),
 }
 
 impl AppError {
@@ -50,6 +54,8 @@ impl AppError {
             Self::SettingsInvalidDir => "SETTINGS_INVALID_DIR",
             Self::ManifestInvalid(_) => "MANIFEST_INVALID",
             Self::Unexpected(_) => "UNEXPECTED",
+            Self::UpdateCheckFailed(_) => "UPDATE_CHECK_FAILED",
+            Self::UpdateFailed(_) => "UPDATE_FAILED",
         }
     }
 }

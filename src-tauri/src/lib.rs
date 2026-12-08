@@ -14,6 +14,7 @@ use tauri::Manager;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let state = commands::AppState::new(app.handle())?;
             app.manage(state);
@@ -31,6 +32,8 @@ pub fn run() {
             commands::open_download_dir,
             commands::clear_downloads,
             commands::get_launcher_version,
+            commands::check_launcher_update,
+            commands::install_launcher_update,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de l'application");
