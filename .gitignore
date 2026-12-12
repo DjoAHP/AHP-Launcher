@@ -6,3 +6,9 @@ src-tauri/gen/
 *.local
 *.key
 latest.json
+
+# Dossier personnel de référence (extraits copiés depuis des sites, gardés en
+# local pour retoucher le fond). Le « / » initial limite l'exclusion au dossier
+# `assets/` de la RACINE ; sans lui, le motif masquerait aussi `src/assets/`
+# (logos, polices), qui doit rester suivi.
+/assets/
