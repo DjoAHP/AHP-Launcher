@@ -18,7 +18,7 @@
 2. **Boutons** : `border-radius: 0`. Cartes : rayon 12 px.
 3. **Police** : Bahnschrift non embarquée, graisse 300 partout (exception : mot « AHP » en 600).
 4. **Texte** : français, accents corrects (« Télécharger », « Mettre à jour », « Vérification… »).
-5. **WSL** : TypeScript, Vitest, build Vite uniquement. **Rust et Tauri se compilent sous Windows** (`C:\dev\12_AHP-Luncher\AHP-Luncher_app`), pas en WSL.
+5. **WSL** : TypeScript, Vitest, build Vite uniquement. **Rust et Tauri se compilent sous Windows** (`C:\dev\12_AHP-Launcher\AHP-Launcher_app`), pas en WSL.
 6. **`npm install` en WSL** : autorisé pour vérifier le front, puis `node_modules` supprimé avant le build Windows.
 7. Un commit par tâche, message conventionnel (`feat:`, `test:`, `chore:`).
 
@@ -27,7 +27,7 @@
 ## Structure des fichiers
 
 ```
-AHP-Luncher_app/
+AHP-Launcher_app/
 ├─ index.html
 ├─ package.json
 ├─ tsconfig.json · tsconfig.app.json · tsconfig.node.json
@@ -72,7 +72,7 @@ AHP-Luncher_app/
 
 - [ ] **Step 1: Initialiser npm et installer les dépendances**
 
-Run (dans `AHP-Luncher_app`) :
+Run (dans `AHP-Launcher_app`) :
 
 ```bash
 npm init -y
@@ -2509,7 +2509,7 @@ Expected: `src-tauri/icons/` contient `32x32.png`, `128x128.png`, `128x128@2x.pn
 
 - [ ] **Step 4: Vérifier sous Windows**
 
-Depuis PowerShell dans `C:\dev\12_AHP-Luncher\AHP-Luncher_app` :
+Depuis PowerShell dans `C:\dev\12_AHP-Launcher\AHP-Launcher_app` :
 
 ```powershell
 npm install
@@ -4428,7 +4428,7 @@ Expected: 21 tests PASS, build sans erreur.
 - [ ] **Step 4: Lancer l'application réelle**
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
 npm run tauri dev
 ```
 
@@ -4580,7 +4580,7 @@ npm run tauri build   # Windows, génère l'installeur NSIS
 
 ## Environnement
 
-Le code s'édite sous WSL ; **Tauri et Rust se compilent sous Windows** (`C:\dev\12_AHP-Luncher\AHP-Luncher_app`).
+Le code s'édite sous WSL ; **Tauri et Rust se compilent sous Windows** (`C:\dev\12_AHP-Launcher\AHP-Launcher_app`).
 Après un `npm install` en WSL, supprimer `node_modules` puis réinstaller sous PowerShell avant `npm run tauri dev`.
 ```
 
@@ -4665,4 +4665,4 @@ Spec de référence : `docs/superpowers/specs/2026-12-06-ahp-launcher-design.md`
 | Rust | 9–15 | Windows | `cargo test`, `cargo build`, `npm run tauri dev` |
 | Validation | 16–17 | WSL + Windows | captures Playwright, `npx tauri build` |
 
-**Point de rupture connu :** les tâches 1–8 s'exécutent et se vérifient intégralement en WSL. Les tâches 9–15 ne peuvent être ni compilées ni testées en WSL (pas de toolchain Rust, cibles Windows) : elles s'écrivent en WSL mais se valident obligatoirement sous PowerShell dans `C:\dev\12_AHP-Luncher\AHP-Luncher_app`. Avant ce passage, supprimer `node_modules` et `package-lock.json` puis réinstaller sous Windows.
+**Point de rupture connu :** les tâches 1–8 s'exécutent et se vérifient intégralement en WSL. Les tâches 9–15 ne peuvent être ni compilées ni testées en WSL (pas de toolchain Rust, cibles Windows) : elles s'écrivent en WSL mais se valident obligatoirement sous PowerShell dans `C:\dev\12_AHP-Launcher\AHP-Launcher_app`. Avant ce passage, supprimer `node_modules` et `package-lock.json` puis réinstaller sous Windows.

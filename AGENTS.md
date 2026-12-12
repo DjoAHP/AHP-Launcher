@@ -50,15 +50,15 @@ lancée sous Windows**. C'est deux mondes qui ne partagent pas les mêmes binair
    ici**. Toute modification Rust (`src-tauri/src/**`, tests, schéma du manifeste)
    est **écrite** en WSL puis **obligatoirement validée** sous Windows :
    ```powershell
-   cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+   cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
    cargo test --manifest-path src-tauri/Cargo.toml
    npm run tauri dev        # reconstruit le Rust + ouvre la fenêtre
    ```
    Ne **jamais** annoncer « les tests Rust passent » depuis WSL : ce serait un
    mensonge. Vérifie en WSL ce qui est vérifiable (voir §7), et **signale
    explicitement** ce qui reste à valider sous Windows.
-3. **Chemin partagé** : `/mnt/c/dev/12_AHP-Luncher/AHP-Luncher_app` (WSL) =
-   `C:\dev\12_AHP-Luncher\AHP-Luncher_app` (Windows) — le même dossier physique.
+3. **Chemin partagé** : `/mnt/c/dev/12_AHP-Launcher/AHP-Launcher_app` (WSL) =
+   `C:\dev\12_AHP-Launcher\AHP-Launcher_app` (Windows) — le même dossier physique.
 
 ---
 
@@ -297,7 +297,7 @@ attends un **sélecteur réel** (le `networkidle` ne se déclenche pas toujours)
 ### Sous Windows (obligatoire dès que le Rust change)
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
 cargo test --manifest-path src-tauri/Cargo.toml
 npm run tauri dev
 ```

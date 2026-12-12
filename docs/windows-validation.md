@@ -1,6 +1,6 @@
 # Validation Windows — AHP Launcher
 
-Checklist à exécuter **dans PowerShell**, dans `C:\dev\12_AHP-Luncher\AHP-Luncher_app`.
+Checklist à exécuter **dans PowerShell**, dans `C:\dev\12_AHP-Launcher\AHP-Launcher_app`.
 
 > Pourquoi sous Windows et pas sous WSL ? Tauri compile du **Rust natif Windows** et les
 > plugins (`tauri-plugin-dialog`) lient des binaires Windows. WSL n'a ni `rustc` ni ces
@@ -17,7 +17,7 @@ Le `node_modules` actuel a été installé **sous WSL** : son CLI Tauri est la v
 `linux-x64-gnu`, inutilisable sous Windows. Il faut repartir propre.
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
 Remove-Item -Recurse -Force node_modules, src-tauri\target -ErrorAction SilentlyContinue
 Remove-Item -Force package-lock.json -ErrorAction SilentlyContinue
 npm install
@@ -68,7 +68,7 @@ Arrêter : `Ctrl+C`.
 ## Étape 2 — Tests Rust
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app\src-tauri
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app\src-tauri
 cargo test
 ```
 
@@ -101,7 +101,7 @@ Détail attendu par module :
 ## Étape 3 — Application complète (`tauri dev`)
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
 npm run tauri dev
 ```
 

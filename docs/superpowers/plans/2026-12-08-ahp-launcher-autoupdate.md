@@ -1394,7 +1394,7 @@ Attendu : **aucune ligne** (sortie vide). Le fichier `capabilities/default.json`
 - [ ] **Step 6 : Valider sous Windows (PowerShell) — OBLIGATOIRE**
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
 rustup update            # le plugin exige un Rust récent
 cargo test --manifest-path src-tauri/Cargo.toml
 npm run tauri dev
@@ -1657,7 +1657,7 @@ npx tauri signer generate -w $HOME\.tauri\ahp-launcher.key
 ## 2. Build de release (PowerShell)
 
 ```powershell
-cd C:\dev\12_AHP-Luncher\AHP-Luncher_app
+cd C:\dev\12_AHP-Launcher\AHP-Launcher_app
 $env:TAURI_SIGNING_PRIVATE_KEY = "$HOME\.tauri\ahp-launcher.key"
 $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""   # si un mot de passe a été défini
 npm run tauri build

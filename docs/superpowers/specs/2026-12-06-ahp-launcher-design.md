@@ -557,7 +557,7 @@ Tous les messages sont en français, sans jargon technique pour l'utilisateur fi
 | Tâche | Environnement |
 |---|---|
 | Édition, git, `tsc`, `vitest`, `vite build` | WSL Ubuntu |
-| `npm install` final, `cargo test`, `tauri dev`, `tauri build` | PowerShell Windows (`C:\dev\12_AHP-Luncher\AHP-Luncher_app`) |
+| `npm install` final, `cargo test`, `tauri dev`, `tauri build` | PowerShell Windows (`C:\dev\12_AHP-Launcher\AHP-Launcher_app`) |
 | `npm install` en WSL | Autorisé uniquement pour les garde-fous TypeScript/tests, puis `node_modules` supprimé avant le build Windows |
 
 Scripts npm prévus : `dev`, `build`, `preview`, `tauri`, `test`, `test:watch`, `typecheck`.
