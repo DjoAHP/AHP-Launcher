@@ -33,7 +33,7 @@ const GRADIENT: GradientT = {
   cDistance: 3.9,
   cameraZoom: 1,
   color1: "#02090b",
-  color2: "#01090d",
+  color2: "#0e151d",
   color3: "#000000",
   grain: "off",
   positionX: -0.5,
