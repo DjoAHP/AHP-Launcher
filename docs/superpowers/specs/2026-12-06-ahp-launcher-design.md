@@ -583,3 +583,37 @@ Scripts npm prévus : `dev`, `build`, `preview`, `tauri`, `test`, `test:watch`, 
 ## 15. Hors périmètre explicite (YAGNI)
 
 Recherche, filtres, tri, favoris, notifications système, tray icon, historique, statistiques, mise à jour automatique du launcher, i18n, thème clair, ajout d'app depuis l'UI, support des pré-releases, téléchargement parallèle.
+
+---
+
+## 16. Addendum — Arrière-plan animé (ShaderGradient)
+
+> Itération expérimentale, développée sur la branche `feat/shadergradient-background`.
+
+La fenêtre reçoit un **arrière-plan animé** `waterPlane` fourni par
+`@shadergradient/react` (Three.js + `@react-three/fiber`), monté derrière tout
+le contenu (`position: fixed; inset: 0; z-index: -1`). Le fond opaque de la
+racine (`bg-bg`) est retiré : la couleur `--bg` reste portée par `body`, si bien
+que le dégradé est visible sans laisser de zone morte.
+
+Décisions :
+
+- **Aucun accès réseau.** Le réglage retenu utilise `lightType: "3d"` ; dans ce
+  mode, l'`EnvironmentMap` HDR de la librairie **n'est pas chargée** (elle ne
+  l'est que pour `lightType: "env"`). La CSP `default-src 'self'` reste donc
+  inchangée et le launcher fonctionne **hors ligne**. `envPreset: "city"` est
+  conservé mais inerte.
+- **Couleurs.** Les couleurs du dégradé sont celles de l'éditeur
+  shadergradient.co (`#03121b`, `#033a49`, `#000000`), choisies pour rester
+  proches de `--bg` / `--accent`. Ce sont des chaînes de propriétés, pas des
+  classes Tailwind : la charte « 4 couleurs maximum » vaut pour les **classes**,
+  et le contrôle anti-régression `bg-[#…]` reste à zéro.
+- **Animations réduites.** La règle CSS globale ne couvre pas un canvas WebGL :
+  un hook `usePrefersReducedMotion` coupe l'animation (`animate: "off"`) quand
+  l'utilisateur le demande, comme le fait déjà `global.css` pour le CSS.
+- **Robustesse.** Le canvas n'est monté que si un contexte WebGL est
+  disponible ; ailleurs (jsdom, machine sans accélération) il est simplement
+  absent, sans erreur.
+- **Coût.** three.js + R3F ajoutent ≈ 1,2 Mo au bundle (≈ 320 Ko gzip). À
+  réévaluer si le fond reste : un `import()` paresseux ou un `manualChunks`
+  permettrait de sortir three.js du chunk principal.

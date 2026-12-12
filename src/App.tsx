@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AppCard } from "./components/AppCard";
+import { BackgroundGradient } from "./components/BackgroundGradient";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { StatusBanner } from "./components/StatusBanner";
 import { TitleBar } from "./components/TitleBar";
@@ -24,7 +25,11 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-bg font-sans text-strong">
+    <div className="relative flex h-full flex-col overflow-hidden font-sans text-strong">
+      {/* Le fond animé remplace le fond opaque : la couleur --bg reste fournie
+          par `body`, ce qui évite de masquer le dégradé. */}
+      <BackgroundGradient />
+
       <TitleBar onOpenSettings={() => setSettingsOpen(true)} />
 
       <main className="flex-1 overflow-y-auto px-10 pt-10">
