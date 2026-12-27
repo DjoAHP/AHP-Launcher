@@ -71,7 +71,8 @@ Première application : **OnStage** (`https://onstage-ahp.netlify.app/`, dépôt
 - `WebAppInfo` sérialisé en camelCase : `slug`, `namePrefix`, `nameSuffix`,
   `description`, `descriptionLong`, `repoUrl`, `url`.
 - `Catalog` gagne `webApps: Vec<WebAppInfo>` : données statiques issues du manifeste,
-  sans appel réseau ni cache (toujours présentes même si GitHub est injoignable).
+  sans appel réseau ni cache (présentes dès que le catalogue est renvoyé, y compris
+  depuis le cache quand GitHub est injoignable).
 - Nouvelle commande `open_web_app(slug)` : cherche dans `web_apps`, ouvre `url` via
   `open::that`. Erreurs : `MANIFEST_INVALID` (slug inconnu), `LAUNCH_FAILED`
   (échec d'ouverture, nom affiché de l'app).

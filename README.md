@@ -6,7 +6,8 @@ GitHub. Le launcher se met également à jour lui-même.
 
 ## Fonctionnalités
 
-- Catalogue de quatre applications : ScreenCapt, VaultDev, ToneLab et LogAssist.
+- Catalogue de quatre logiciels : ScreenCapt, VaultDev, ToneLab et LogAssist.
+- Applications web (dont OnStage) ouvertes dans le navigateur par défaut, sans installation.
 - Téléchargement des installeurs depuis les GitHub Releases de chaque dépôt.
 - Vérification de l'empreinte SHA-256 avant installation.
 - Installation silencieuse (MSI via `msiexec`) et détection de la version dans le registre Windows.

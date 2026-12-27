@@ -254,7 +254,7 @@ Avec ça, je corrige le point précis, on re-teste, puis on passe à l'itératio
 ## Rappel — ce qui est déjà validé en WSL
 
 - TypeScript : `npm run typecheck` OK.
-- Front : **68 tests** Vitest verts (`npm test`).
+- Front : **86 tests** Vitest verts (`npm test`).
 - Build web : `npm run build` OK ; palette verrouillée (aucune couleur hors tokens).
 - Métriques UI mesurées conformes au design : barre 60 px, logo 37 px, « AHP » 600,
   grille 3×576 / gap 32 / marge 64, carte rayon 12 px et 360 px, version `#27a4c1`,
