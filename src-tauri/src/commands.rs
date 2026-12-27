@@ -10,7 +10,7 @@ use crate::asset;
 use crate::error::AppError;
 use crate::github::{self, Cache};
 use crate::installer::{self, RunOutcome};
-use crate::manifest::{self, AppConfig};
+use crate::manifest::{self, AppConfig, WebAppConfig};
 use crate::registry::{self, InstalledApp};
 use crate::settings::{self, Settings};
 use crate::version;
@@ -18,6 +18,7 @@ use tauri_plugin_updater::UpdaterExt;
 
 pub struct AppState {
     pub apps: Vec<AppConfig>,
+    pub web_apps: Vec<WebAppConfig>,
     pub http: reqwest::Client,
     pub settings: Mutex<Settings>,
     pub cache: Mutex<Cache>,
@@ -30,8 +31,10 @@ impl AppState {
             .connect_timeout(Duration::from_secs(10))
             .build()
             .map_err(|error| AppError::Unexpected(error.to_string()))?;
+        let manifest = manifest::load()?;
         Ok(Self {
-            apps: manifest::load()?.apps,
+            apps: manifest.apps,
+            web_apps: manifest.web_apps,
             http,
             settings: Mutex::new(settings::load_or_init(app)?),
             cache: Mutex::new(settings::read_json::<Cache>(app, "cache.json").unwrap_or_default()),
@@ -65,8 +68,21 @@ pub struct AppInfo {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct WebAppInfo {
+    pub slug: String,
+    pub name_prefix: String,
+    pub name_suffix: String,
+    pub description: String,
+    pub description_long: Option<String>,
+    pub repo_url: String,
+    pub url: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Catalog {
     pub apps: Vec<AppInfo>,
+    pub web_apps: Vec<WebAppInfo>,
     pub checked_at: Option<String>,
     pub from_cache: bool,
     pub warning: Option<String>,
@@ -169,6 +185,21 @@ async fn scan_installed(apps: &[AppConfig]) -> Result<Vec<(String, Option<Instal
     .map_err(|error| AppError::Unexpected(error.to_string()))
 }
 
+fn web_app_infos(web_apps: &[WebAppConfig]) -> Vec<WebAppInfo> {
+    web_apps
+        .iter()
+        .map(|config| WebAppInfo {
+            slug: config.slug.clone(),
+            name_prefix: config.name_prefix.clone(),
+            name_suffix: config.name_suffix.clone(),
+            description: config.description.clone(),
+            description_long: config.description_long.clone(),
+            repo_url: format!("https://github.com/{}", config.repo),
+            url: config.url.clone(),
+        })
+        .collect()
+}
+
 async fn build_catalog(
     app: &AppHandle,
     state: &AppState,
@@ -250,6 +281,7 @@ async fn build_catalog(
 
     Ok(Catalog {
         apps,
+        web_apps: web_app_infos(&state.web_apps),
         checked_at,
         from_cache: !fetched || !warnings.is_empty(),
         warning: if warnings.is_empty() {
@@ -400,14 +432,27 @@ pub async fn launch_app(state: State<'_, AppState>, slug: String) -> Result<(), 
 
 #[tauri::command]
 pub fn open_repo(state: State<'_, AppState>, slug: String) -> Result<(), AppError> {
+    let (display, repo) = if let Some(config) = state.apps.iter().find(|item| item.slug == slug) {
+        (config.display_name(), config.repo.clone())
+    } else if let Some(config) = state.web_apps.iter().find(|item| item.slug == slug) {
+        (config.display_name(), config.repo.clone())
+    } else {
+        return Err(AppError::ManifestInvalid(format!("logiciel inconnu : {slug}")));
+    };
+
+    let url = format!("https://github.com/{repo}");
+    open::that(url).map_err(|_| AppError::LaunchFailed(display))
+}
+
+#[tauri::command]
+pub fn open_web_app(state: State<'_, AppState>, slug: String) -> Result<(), AppError> {
     let config = state
-        .apps
+        .web_apps
         .iter()
         .find(|item| item.slug == slug)
-        .ok_or_else(|| AppError::ManifestInvalid(format!("logiciel inconnu : {slug}")))?;
+        .ok_or_else(|| AppError::ManifestInvalid(format!("application web inconnue : {slug}")))?;
 
-    let url = format!("https://github.com/{}", config.repo);
-    open::that(url).map_err(|_| AppError::LaunchFailed(config.display_name()))
+    open::that(&config.url).map_err(|_| AppError::LaunchFailed(config.display_name()))
 }
 
 #[tauri::command]
@@ -565,5 +610,24 @@ mod update_tests {
         assert_eq!(value["currentVersion"], "0.1.0");
         assert_eq!(value["version"], "0.2.0");
         assert_eq!(value["notes"], "corrections");
+    }
+
+    #[test]
+    fn serialise_web_app_info_en_camel_case() {
+        let value = serde_json::to_value(WebAppInfo {
+            slug: "onstage".into(),
+            name_prefix: "On".into(),
+            name_suffix: "Stage".into(),
+            description: "Gestion des concerts".into(),
+            description_long: None,
+            repo_url: "https://github.com/DjoAHP/OnStage".into(),
+            url: "https://onstage-ahp.netlify.app/".into(),
+        })
+        .unwrap();
+        assert_eq!(value["slug"], "onstage");
+        assert_eq!(value["namePrefix"], "On");
+        assert_eq!(value["nameSuffix"], "Stage");
+        assert_eq!(value["repoUrl"], "https://github.com/DjoAHP/OnStage");
+        assert_eq!(value["url"], "https://onstage-ahp.netlify.app/");
     }
 }

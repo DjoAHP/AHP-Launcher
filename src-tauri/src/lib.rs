@@ -26,6 +26,7 @@ pub fn run() {
             commands::install_app,
             commands::launch_app,
             commands::open_repo,
+            commands::open_web_app,
             commands::get_settings,
             commands::pick_download_dir,
             commands::set_download_dir,
