@@ -11,6 +11,7 @@ const api = vi.hoisted(() => {
     installApp: vi.fn(),
     launchApp: vi.fn(),
     openRepo: vi.fn(),
+    openWebApp: vi.fn(),
     onInstallProgress: vi.fn(),
   };
 });
@@ -22,6 +23,7 @@ vi.mock("../services/launcher", () => ({
     installApp: api.installApp,
     launchApp: api.launchApp,
     openRepo: api.openRepo,
+    openWebApp: api.openWebApp,
     onInstallProgress: api.onInstallProgress,
   },
   messageOf: (error: unknown) => {
@@ -65,6 +67,7 @@ beforeEach(() => {
   });
   api.launchApp.mockReset().mockResolvedValue(undefined);
   api.openRepo.mockReset().mockResolvedValue(undefined);
+  api.openWebApp.mockReset().mockResolvedValue(undefined);
   api.onInstallProgress.mockReset().mockImplementation(
     (handler: (progress: InstallProgress) => void) => {
       api.handlers.add(handler);
@@ -145,5 +148,24 @@ describe("useCatalog", () => {
     });
 
     expect(result.current.banner).toBe("Impossible de localiser l'exécutable.");
+  });
+
+  it("ouvre une application web et remonte une erreur dans la bannière", async () => {
+    const { result } = renderHook(() => useCatalog());
+    await waitFor(() => expect(result.current.catalog).not.toBeNull());
+
+    await act(async () => {
+      await result.current.openWebApp("onstage");
+    });
+    expect(api.openWebApp).toHaveBeenCalledWith("onstage");
+
+    api.openWebApp.mockRejectedValueOnce({
+      code: "LAUNCH_FAILED",
+      message: "Impossible de lancer OnStage.",
+    });
+    await act(async () => {
+      await result.current.openWebApp("onstage");
+    });
+    expect(result.current.banner).toBe("Impossible de lancer OnStage.");
   });
 });

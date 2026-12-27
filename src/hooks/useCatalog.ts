@@ -12,6 +12,7 @@ interface CatalogHook {
   install: (slug: string) => Promise<void>;
   launch: (slug: string) => Promise<void>;
   openRepo: (slug: string) => Promise<void>;
+  openWebApp: (slug: string) => Promise<void>;
 }
 
 export function useCatalog(): CatalogHook {
@@ -96,6 +97,14 @@ export function useCatalog(): CatalogHook {
     }
   }, []);
 
+  const openWebApp = useCallback(async (slug: string) => {
+    try {
+      await launcher.openWebApp(slug);
+    } catch (error) {
+      setBanner(messageOf(error));
+    }
+  }, []);
+
   return {
     catalog,
     loading,
@@ -106,5 +115,6 @@ export function useCatalog(): CatalogHook {
     install,
     launch,
     openRepo,
+    openWebApp,
   };
 }
