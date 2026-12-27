@@ -6,6 +6,7 @@ const api = vi.hoisted(() => ({
   getCatalog: vi.fn(),
   refreshVersions: vi.fn(),
   installApp: vi.fn(),
+  openWebApp: vi.fn(),
   onInstallProgress: vi.fn(),
   checkLauncherUpdate: vi.fn(),
   onUpdateProgress: vi.fn(),
@@ -18,6 +19,7 @@ vi.mock("./services/launcher", () => ({
     installApp: api.installApp,
     launchApp: vi.fn().mockResolvedValue(undefined),
     openRepo: vi.fn().mockResolvedValue(undefined),
+    openWebApp: api.openWebApp,
     onInstallProgress: api.onInstallProgress,
     getSettings: vi.fn().mockResolvedValue({ downloadDir: "C:\\Downloads" }),
     getLauncherVersion: vi.fn().mockResolvedValue("0.1.0"),
@@ -91,6 +93,7 @@ beforeEach(() => {
     fromCache: false,
     warning: null,
   });
+  api.openWebApp.mockReset().mockResolvedValue(undefined);
   api.onInstallProgress.mockReset().mockReturnValue(() => {});
   api.checkLauncherUpdate.mockReset().mockResolvedValue(null);
   api.onUpdateProgress.mockReset().mockReturnValue(() => {});
@@ -123,5 +126,51 @@ describe("App", () => {
     expect(
       await screen.findByText("Une mise à jour est disponible : v0.1.0 → v0.2.0"),
     ).toBeInTheDocument();
+  });
+
+  it("affiche les catégories Logiciels et Applications Web séparées par un filet", async () => {
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Logiciels" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Applications Web" })).toBeInTheDocument();
+    expect(screen.getByRole("separator")).toBeInTheDocument();
+    expect(await screen.findByText("On")).toBeInTheDocument();
+    expect(screen.getByText("Stage")).toBeInTheDocument();
+  });
+
+  it("ouvre l'application web depuis sa carte", async () => {
+    render(<App />);
+    const button = await screen.findByRole("button", {
+      name: "Ouvrir OnStage dans le navigateur",
+    });
+    await userEvent.click(button);
+    expect(api.openWebApp).toHaveBeenCalledWith("onstage");
+  });
+
+  it("masque la section Applications Web quand il n'y en a aucune", async () => {
+    api.getCatalog.mockResolvedValueOnce({
+      apps: [
+        {
+          slug: "screencapt",
+          namePrefix: "Screen",
+          nameSuffix: "Capt",
+          description: "Logiciel de capture d'écran Windows. Édite et exporte.",
+          repoUrl: "https://github.com/DjoAHP/ScreenCapt",
+          latestVersion: "0.2.1",
+          installedVersion: null,
+          status: "not-installed",
+          executableFound: false,
+        },
+      ],
+      webApps: [],
+      checkedAt: null,
+      fromCache: false,
+      warning: null,
+    });
+    render(<App />);
+    expect(
+      await screen.findByRole("button", { name: "Télécharger ScreenCapt" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Applications Web" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument();
   });
 });
