@@ -167,10 +167,20 @@ export function mockPickDownloadDir(): string {
 
 export function mockOpenRepo(slug: string): void {
   const app = manifest.apps.find((entry) => entry.slug === slug);
+  const web = manifest.webApps.find((entry) => entry.slug === slug);
+  const repo = app?.repo ?? web?.repo;
+  if (!repo) {
+    throw UNKNOWN_APP;
+  }
+  window.open(`https://github.com/${repo}`, "_blank", "noopener");
+}
+
+export function mockOpenWebApp(slug: string): void {
+  const app = manifest.webApps.find((entry) => entry.slug === slug);
   if (!app) {
     throw UNKNOWN_APP;
   }
-  window.open(`https://github.com/${app.repo}`, "_blank", "noopener");
+  window.open(app.url, "_blank", "noopener,noreferrer");
 }
 
 export function mockListen(handler: (progress: InstallProgress) => void): () => void {

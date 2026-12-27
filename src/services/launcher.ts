@@ -18,6 +18,7 @@ import {
   mockListen,
   mockListenUpdate,
   mockOpenRepo,
+  mockOpenWebApp,
   mockPickDownloadDir,
   mockSetDownloadDir,
   mockSettings,
@@ -40,6 +41,7 @@ export interface LauncherApi {
   installApp(slug: string): Promise<InstallOutcome>;
   launchApp(slug: string): Promise<void>;
   openRepo(slug: string): Promise<void>;
+  openWebApp(slug: string): Promise<void>;
   getSettings(): Promise<Settings>;
   pickDownloadDir(): Promise<string | null>;
   setDownloadDir(path: string): Promise<Settings>;
@@ -97,6 +99,14 @@ export const launcher: LauncherApi = {
       return;
     }
     return invoke<void>("open_repo", { slug });
+  },
+
+  async openWebApp(slug) {
+    if (!hasTauriInternals()) {
+      mockOpenWebApp(slug);
+      return;
+    }
+    return invoke<void>("open_web_app", { slug });
   },
 
   async getSettings() {

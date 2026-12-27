@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasTauriInternals, launcher, messageOf } from "./launcher";
 
 function setSearch(search: string): void {
@@ -54,5 +54,16 @@ describe("launcher (mode mock, sans webview Tauri)", () => {
     const stop = launcher.onUpdateProgress(() => {});
     expect(typeof stop).toBe("function");
     stop();
+  });
+
+  it("ouvre l'URL d'une app web via le mock", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    await launcher.openWebApp("onstage");
+    expect(open).toHaveBeenCalledWith(
+      "https://onstage-ahp.netlify.app/",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    open.mockRestore();
   });
 });

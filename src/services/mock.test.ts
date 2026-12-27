@@ -3,6 +3,8 @@ import {
   mockCheckLauncherUpdate,
   mockInstallLauncherUpdate,
   mockListenUpdate,
+  mockOpenRepo,
+  mockOpenWebApp,
 } from "./mock";
 import type { UpdateProgress } from "../types/launcher";
 
@@ -69,5 +71,33 @@ describe("mockInstallLauncherUpdate", () => {
     expect(events).toHaveLength(delivered);
 
     vi.useRealTimers();
+  });
+});
+
+describe("mockOpenWebApp", () => {
+  it("ouvre l'URL de l'app web dans un nouvel onglet", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    mockOpenWebApp("onstage");
+    expect(open).toHaveBeenCalledWith(
+      "https://onstage-ahp.netlify.app/",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    open.mockRestore();
+  });
+
+  it("rejette un slug inconnu", () => {
+    expect(() => mockOpenWebApp("inconnue")).toThrow();
+  });
+
+  it("mockOpenRepo résout aussi une app web", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    mockOpenRepo("onstage");
+    expect(open).toHaveBeenCalledWith(
+      "https://github.com/DjoAHP/OnStage",
+      "_blank",
+      "noopener",
+    );
+    open.mockRestore();
   });
 });
