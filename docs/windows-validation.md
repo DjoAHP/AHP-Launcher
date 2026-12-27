@@ -54,11 +54,11 @@ npm run dev
 ```
 
 - [ ] Le serveur affiche `http://localhost:1420/`.
-- [ ] Ouvrir ce lien : les **4 cartes** apparaissent (ScreenCapt / VaultDev / ToneLab / LogAssist), avec versions `0.2.1`, `1.2.0`, `2.9.14`, `3.5.2`.
+- [ ] Ouvrir ce lien : les **4 cartes logiciels** apparaissent (ScreenCapt / VaultDev / ToneLab / LogAssist), avec versions `0.2.1`, `1.2.0`, `2.9.14`, `3.5.2`, et la section **Applications Web** affiche la carte OnStage.
 - [ ] L'engrenage ouvre le panneau Paramètres ; `Échap` le ferme ; clic sur le voile le ferme.
 - [ ] Cliquer « Télécharger » sur une carte : la progression défile, la carte passe « Installé ».
 - [ ] Test d'échec mock : ouvrir `http://localhost:1420/?fail=vaultdev`, cliquer Télécharger sur VaultDev → **bannière d'erreur** rouge/soft en haut, bouton « Réessayer ».
-- [ ] La section **Applications Web** affiche la carte OnStage avec son logo ; le bouton « Ouvrir l'application web » ouvre `https://onstage-ahp.netlify.app/` dans un nouvel onglet.
+- [ ] La section **Applications Web** affiche la carte OnStage avec son logo ; le bouton « Ouvrir l'application web » ouvre `https://onstage-ahp.netlify.app/` dans un nouvel onglet (ou une nouvelle fenêtre selon le navigateur).
 
 Arrêter : `Ctrl+C`.
 
@@ -114,7 +114,7 @@ Puis, manuellement (critères d'acceptation de la spec §12.4) :
 
 - [ ] **Drag** : glisser la barre de titre déplace la fenêtre.
 - [ ] **Réduire / Agrandir / Fermer** fonctionnent ; le **double-clic** sur la barre agrandit/restaure.
-- [ ] Les **4 cartes** affichent les **dernières versions GitHub réelles** (pas celles du mock).
+- [ ] Les **4 cartes logiciels** affichent les **dernières versions GitHub réelles** (pas celles du mock).
 - [ ] **Installer VaultDev** (l'installeur choisi doit être le **`.msi`**, règle « `.msi` d'abord ») : clic « Télécharger » →
   - [ ] la fenêtre se **réduit**,
   - [ ] l'installeur Windows apparaît (fenêtre **msiexec** + UAC),

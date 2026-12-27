@@ -197,12 +197,13 @@ src/
 ├─ App.tsx
 ├─ styles/global.css
 ├─ types/launcher.ts
-├─ assets/logos/{ahp,screencapt,vaultdev,tonelab}.svg
+├─ assets/logos/{ahp,screencapt,vaultdev,tonelab}.svg + onstage.png
 ├─ services/launcher.ts
 ├─ hooks/useCatalog.ts
 └─ components/
    ├─ TitleBar.tsx
    ├─ AppCard.tsx
+   ├─ WebAppCard.tsx
    ├─ DownloadButton.tsx
    ├─ GithubLink.tsx
    ├─ SettingsPanel.tsx
@@ -326,7 +327,8 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
 }
 ```
 
-Le manifeste comporte aussi un tableau optionnel `webApps` (`#[serde(default)]`) :
+Le manifeste comporte aussi un tableau optionnel `webApps` (`#[serde(default)]`).
+Extrait à ajouter dans `apps.json`, après `"apps"` (pas un JSON autonome) :
 
 ```json
   "webApps": [
@@ -355,6 +357,7 @@ Règles :
 - Zéro correspondance → `ASSET_NOT_FOUND`. Plusieurs correspondances pour un même motif → `ASSET_AMBIGUOUS`. Aucun choix silencieux.
 - `executable` est un indice de repli, pas la source de vérité.
 - Validation `serde` stricte au démarrage : slug unique, champs non vides, motifs non vides. Échec = erreur fatale explicite au lancement.
+- Les apps web sont validées selon les mêmes principes (champs obligatoires non vides, `repo` contenant `/`, slugs uniques et sans collision avec `apps`) ; voir la spec dédiée `2026-12-27-web-apps-design.md`.
 
 ---
 
@@ -442,7 +445,7 @@ export interface InstallProgress {
 | `refresh_versions` | `() -> Catalog` | Force le rafraîchissement |
 | `install_app` | `(slug) -> InstallOutcome` | Télécharge, vérifie, installe, détecte |
 | `launch_app` | `(slug) -> void` | Lance l'exécutable résolu |
-| `open_repo` | `(slug) -> void` | Ouvre l'URL du manifeste (slug de logiciel ou d'app web) |
+| `open_repo` | `(slug) -> void` | Ouvre le dépôt GitHub de l'application (slug de logiciel ou d'application web) |
 | `open_web_app` | `(slug) -> void` | Ouvre l'URL de l'app web dans le navigateur par défaut |
 | `get_settings` | `() -> Settings` | — |
 | `pick_download_dir` | `() -> string \| null` | Sélecteur natif côté Rust |
