@@ -78,10 +78,10 @@ export function AppCard({ app, loading, runtime, onInstall, onLaunch, onOpenRepo
           src={logo}
         />
         <div className="min-w-0">
-          <h2 className="font-sans font-light leading-[1.25] text-strong text-[clamp(18px,5.51cqw,24px)]">
+          <h3 className="font-sans font-light leading-[1.25] text-strong text-[clamp(18px,5.51cqw,24px)]">
             {app.namePrefix}
             <span className="text-accent">{app.nameSuffix}</span>
-          </h2>
+          </h3>
           {app.descriptionLong ? (
             <div className="group relative mt-2">
               <p className="line-clamp-3 text-[clamp(13px,4.13cqw,18px)] font-light leading-[1.25] text-soft">

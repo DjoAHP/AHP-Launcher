@@ -130,11 +130,10 @@ describe("App", () => {
 
   it("affiche les catégories Logiciels et Applications Web séparées par un filet", async () => {
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Logiciels" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "On Stage" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Logiciels" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Applications Web" })).toBeInTheDocument();
     expect(screen.getByRole("separator")).toBeInTheDocument();
-    expect(await screen.findByText("On")).toBeInTheDocument();
-    expect(screen.getByText("Stage")).toBeInTheDocument();
   });
 
   it("ouvre l'application web depuis sa carte", async () => {

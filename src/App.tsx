@@ -25,6 +25,7 @@ export default function App() {
   } = useCatalog();
   const launcherUpdate = useLauncherUpdate();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const webApps = catalog?.webApps ?? [];
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden font-sans text-strong">
@@ -76,7 +77,7 @@ export default function App() {
           </div>
         </section>
 
-        {(catalog?.webApps.length ?? 0) > 0 ? (
+        {webApps.length > 0 ? (
           <>
             <hr className="my-8 border-soft/40" />
             <section aria-labelledby="titre-applications-web">
@@ -87,11 +88,11 @@ export default function App() {
                 Applications Web
               </h2>
               <div className="grid grid-cols-1 gap-6 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-4">
-                {catalog?.webApps.map((app) => (
+                {webApps.map((app) => (
                   <WebAppCard
                     app={app}
                     key={app.slug}
-                    loading={loading}
+                    loading={loading && catalog === null}
                     onOpen={() => void openWebApp(app.slug)}
                     onOpenRepo={() => void openRepo(app.slug)}
                   />
