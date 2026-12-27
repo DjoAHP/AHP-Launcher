@@ -32,6 +32,22 @@ npm run tauri build
 - `nsis/AHP Launcher_<version>_x64-setup.exe` + `.sig`
 - `msi/AHP Launcher_<version>_x64_en-US.msi` + `.sig`
 
+### Version portable (clé USB)
+
+Le build produit aussi le binaire brut `src-tauri/target/release/ahp-launcher.exe`
+(frontend embarqué, sans installation). Pour le copier dans `portable/` sous le
+nom `AHP-Launcher-<version>-portable.exe` :
+
+```powershell
+npm run tauri build     # si ce n'est pas déjà fait
+npm run portable
+```
+
+`npm run build:portable` enchaîne les deux. La version vient de
+`tauri.conf.json` ; le script vérifie que `package.json` et `Cargo.toml` sont
+alignés et supprime les anciens `*-portable.exe` de `portable/`. Le dossier
+`portable/` est ignoré par git.
+
 ## 3. Générer le manifeste
 
 ```powershell

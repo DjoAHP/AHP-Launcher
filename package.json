@@ -10,7 +10,9 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "portable": "vite-node scripts/copy-portable.ts",
+    "build:portable": "tauri build && vite-node scripts/copy-portable.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
