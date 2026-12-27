@@ -44,5 +44,15 @@
       "detect": { "displayName": "LogAssist" },
       "executable": "LogAssist.exe"
     }
+  ],
+  "webApps": [
+    {
+      "slug": "onstage",
+      "namePrefix": "On",
+      "nameSuffix": "Stage",
+      "description": "Gestion des concerts d'un musicien : agenda en timeline verticale, design glassmorphism sombre et animations fluides.",
+      "repo": "DjoAHP/OnStage",
+      "url": "https://onstage-ahp.netlify.app/"
+    }
   ]
 }

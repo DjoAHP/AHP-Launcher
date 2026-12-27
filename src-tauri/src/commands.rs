@@ -31,7 +31,7 @@ impl AppState {
             .build()
             .map_err(|error| AppError::Unexpected(error.to_string()))?;
         Ok(Self {
-            apps: manifest::load()?,
+            apps: manifest::load()?.apps,
             http,
             settings: Mutex::new(settings::load_or_init(app)?),
             cache: Mutex::new(settings::read_json::<Cache>(app, "cache.json").unwrap_or_default()),
