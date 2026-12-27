@@ -18,6 +18,14 @@ AHP Launcher est une application de bureau Windows qui centralise le télécharg
 | `tonelab` | ToneLab | `DjoAHP/tone-lab-electron` | v2.9.14 |
 | `logassist` | LogAssist | `DjoAHP/LogAssist` | v3.5.2 |
 
+Depuis le 2026-12-27, le launcher présente aussi une catégorie **Applications Web** :
+des applications web / PWA ouvertes dans le navigateur par défaut, sans
+téléchargement, installation ni lancement d'exécutable.
+
+| Slug | Nom affiché | URL | Dépôt |
+|---|---|---|---|
+| `onstage` | OnStage | `https://onstage-ahp.netlify.app/` | `DjoAHP/OnStage` |
+
 Le catalogue est fixé par un manifeste embarqué. Les versions affichées proviennent de l'API GitHub, les versions installées du registre Windows.
 
 ### Objectifs
@@ -318,6 +326,26 @@ Pleine largeur du contenu, au-dessus de la grille : bordure 1 px soft, padding 1
 }
 ```
 
+Le manifeste comporte aussi un tableau optionnel `webApps` (`#[serde(default)]`) :
+
+```json
+  "webApps": [
+    {
+      "slug": "onstage",
+      "namePrefix": "On",
+      "nameSuffix": "Stage",
+      "description": "Gestion des concerts d'un musicien : agenda en timeline verticale, design glassmorphism sombre et animations fluides.",
+      "repo": "DjoAHP/OnStage",
+      "url": "https://onstage-ahp.netlify.app/"
+    }
+  ]
+```
+
+Règles propres aux apps web : `descriptionLong` optionnel ; `url` doit commencer
+par `http://` ou `https://`, sans espace ni caractère de contrôle ; slugs uniques
+et sans collision avec ceux de `apps` ; l'icône est associée au slug côté front
+(`WEB_LOGOS` dans `src/assets/logos/index.ts`).
+
 Note : l'asset `LogAssist_3.5.2_x64_en-US.msi.sig` publié par le dépôt n'est **pas** capté par le motif `*_x64_en-US.msi` (glob ancré en fin de chaîne) : une seule correspondance, donc aucun risque d'`ASSET_AMBIGUOUS`.
 
 Règles :
@@ -369,8 +397,19 @@ export interface AppInfo {
   executableFound: boolean;
 }
 
+export interface WebAppInfo {
+  slug: string;
+  namePrefix: string;
+  nameSuffix: string;
+  description: string;
+  descriptionLong?: string | null;
+  repoUrl: string;
+  url: string;
+}
+
 export interface Catalog {
   apps: AppInfo[];
+  webApps: WebAppInfo[];
   checkedAt: string | null; // ISO 8601
   fromCache: boolean;
   warning: string | null; // raison du repli sur cache, null si tout est frais
@@ -403,7 +442,8 @@ export interface InstallProgress {
 | `refresh_versions` | `() -> Catalog` | Force le rafraîchissement |
 | `install_app` | `(slug) -> InstallOutcome` | Télécharge, vérifie, installe, détecte |
 | `launch_app` | `(slug) -> void` | Lance l'exécutable résolu |
-| `open_repo` | `(slug) -> void` | Ouvre l'URL du manifeste |
+| `open_repo` | `(slug) -> void` | Ouvre l'URL du manifeste (slug de logiciel ou d'app web) |
+| `open_web_app` | `(slug) -> void` | Ouvre l'URL de l'app web dans le navigateur par défaut |
 | `get_settings` | `() -> Settings` | — |
 | `pick_download_dir` | `() -> string \| null` | Sélecteur natif côté Rust |
 | `set_download_dir` | `(path) -> Settings` | Valide (existe, inscriptible), persiste |
