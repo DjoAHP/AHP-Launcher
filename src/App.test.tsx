@@ -76,6 +76,17 @@ beforeEach(() => {
         executableFound: true,
       },
     ],
+    webApps: [
+      {
+        slug: "onstage",
+        namePrefix: "On",
+        nameSuffix: "Stage",
+        description:
+          "Gestion des concerts d'un musicien : agenda en timeline verticale, design glassmorphism sombre et animations fluides.",
+        repoUrl: "https://github.com/DjoAHP/OnStage",
+        url: "https://onstage-ahp.netlify.app/",
+      },
+    ],
     checkedAt: "2026-12-06T10:00:00Z",
     fromCache: false,
     warning: null,

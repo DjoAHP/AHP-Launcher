@@ -11,6 +11,8 @@ import type {
   Settings,
   UpdatePhase,
   UpdateProgress,
+  WebAppInfo,
+  WebSlug,
 } from "../types/launcher";
 
 /** Dernière version publiée, par slug. La clé typée force l'alignement sur l'union. */
@@ -126,8 +128,20 @@ export function mockCatalog(): Catalog {
     };
   });
 
+  const webApps: WebAppInfo[] = manifest.webApps.map((app) => ({
+    // Cast local, même principe que pour les logiciels.
+    slug: app.slug as WebSlug,
+    namePrefix: app.namePrefix,
+    nameSuffix: app.nameSuffix,
+    description: app.description,
+    descriptionLong: (app as { descriptionLong?: string }).descriptionLong ?? null,
+    repoUrl: `https://github.com/${app.repo}`,
+    url: app.url,
+  }));
+
   return {
     apps,
+    webApps,
     checkedAt: new Date().toISOString(),
     fromCache: false,
     warning: null,

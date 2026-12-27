@@ -9,6 +9,22 @@ export const APP_SLUGS = ["screencapt", "vaultdev", "tonelab", "logassist"] as c
 
 export type AppSlug = (typeof APP_SLUGS)[number];
 
+/** Source de vérité unique des slugs d'applications web (alignée sur apps.json). */
+export const WEB_SLUGS = ["onstage"] as const;
+
+export type WebSlug = (typeof WEB_SLUGS)[number];
+
+/** Application web / PWA : pas de version, pas d'installation, juste une URL. */
+export interface WebAppInfo {
+  slug: WebSlug;
+  namePrefix: string;
+  nameSuffix: string;
+  description: string;
+  descriptionLong?: string | null;
+  repoUrl: string;
+  url: string;
+}
+
 export interface AppInfo {
   slug: AppSlug;
   namePrefix: string;
@@ -25,6 +41,7 @@ export interface AppInfo {
 
 export interface Catalog {
   apps: AppInfo[];
+  webApps: WebAppInfo[];
   checkedAt: string | null;
   fromCache: boolean;
   warning: string | null;

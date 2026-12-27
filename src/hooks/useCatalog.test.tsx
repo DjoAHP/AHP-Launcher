@@ -48,6 +48,7 @@ const catalog: Catalog = {
       executableFound: false,
     },
   ],
+  webApps: [],
   checkedAt: null,
   fromCache: false,
   warning: null,
