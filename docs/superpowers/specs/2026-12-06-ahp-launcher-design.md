@@ -25,6 +25,8 @@ téléchargement, installation ni lancement d'exécutable.
 | Slug | Nom affiché | URL | Dépôt |
 |---|---|---|---|
 | `onstage` | OnStage | `https://onstage-ahp.netlify.app/` | `DjoAHP/OnStage` |
+| `pdftoimage` | PdfToImage | `https://pdftoimages.netlify.app/` | `DjoAHP/pdf-to-images-app` |
+| `setlab` | SetLab | `https://setlab-saas.netlify.app/app` | `DjoAHP/setlab-saas` |
 
 Le catalogue est fixé par un manifeste embarqué. Les versions affichées proviennent de l'API GitHub, les versions installées du registre Windows.
 
@@ -197,7 +199,7 @@ src/
 ├─ App.tsx
 ├─ styles/global.css
 ├─ types/launcher.ts
-├─ assets/logos/{ahp,screencapt,vaultdev,tonelab}.svg + onstage.png
+├─ assets/logos/{ahp,screencapt,vaultdev,tonelab,pdftoimage,setlab}.svg + onstage.png
 ├─ services/launcher.ts
 ├─ hooks/useCatalog.ts
 └─ components/
@@ -339,6 +341,24 @@ Extrait à ajouter dans `apps.json`, après `"apps"` (pas un JSON autonome) :
       "description": "Gestion des concerts d'un musicien : agenda en timeline verticale, design glassmorphism sombre et animations fluides.",
       "repo": "DjoAHP/OnStage",
       "url": "https://onstage-ahp.netlify.app/"
+    },
+    {
+      "slug": "pdftoimage",
+      "namePrefix": "Pdf",
+      "nameSuffix": "ToImage",
+      "description": "Convertisseur PDF vers images JPG : glissez-déposez vos PDF, chaque page est rendue en haute qualité puis téléchargeable en ZIP.",
+      "descriptionLong": "Convertisseur PDF vers images JPG en ligne : glissez-déposez vos fichiers PDF, chaque page est rendue en haute qualité (zoom 3x). Téléchargez les images individuellement, par dossier ZIP ou tout en un seul ZIP, avec suivi de progression en temps réel.",
+      "repo": "DjoAHP/pdf-to-images-app",
+      "url": "https://pdftoimages.netlify.app/"
+    },
+    {
+      "slug": "setlab",
+      "namePrefix": "Set",
+      "nameSuffix": "Lab",
+      "description": "Setlist et chronomètre pour musiciens : créez vos listes de morceaux, mesurez chaque titre et imprimez un document A4 prêt pour la scène.",
+      "descriptionLong": "Setlab est un SaaS pour musiciens live : créez vos setlists, chronométrez chaque morceau en répétition et obtenez un document A4 imprimable prêt pour la scène, avec alerte si le set dépasse le temps imparti. Synchronisation cloud, PWA installable et export/import de setlists.",
+      "repo": "DjoAHP/setlab-saas",
+      "url": "https://setlab-saas.netlify.app/app"
     }
   ]
 ```

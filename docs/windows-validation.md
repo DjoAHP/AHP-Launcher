@@ -54,11 +54,11 @@ npm run dev
 ```
 
 - [ ] Le serveur affiche `http://localhost:1420/`.
-- [ ] Ouvrir ce lien : les **4 cartes logiciels** apparaissent (ScreenCapt / VaultDev / ToneLab / LogAssist), avec versions `0.2.1`, `1.2.0`, `2.9.14`, `3.5.2`, et la section **Applications Web** affiche la carte OnStage.
+- [ ] Ouvrir ce lien : les **4 cartes logiciels** apparaissent (ScreenCapt / VaultDev / ToneLab / LogAssist), avec versions `0.2.1`, `1.2.0`, `2.9.14`, `3.5.2`, et la section **Applications Web** affiche les cartes OnStage, PdfToImage et SetLab.
 - [ ] L'engrenage ouvre le panneau Paramètres ; `Échap` le ferme ; clic sur le voile le ferme.
 - [ ] Cliquer « Télécharger » sur une carte : la progression défile, la carte passe « Installé ».
 - [ ] Test d'échec mock : ouvrir `http://localhost:1420/?fail=vaultdev`, cliquer Télécharger sur VaultDev → **bannière d'erreur** rouge/soft en haut, bouton « Réessayer ».
-- [ ] La section **Applications Web** affiche la carte OnStage avec son logo ; le bouton « Ouvrir l'application web » ouvre `https://onstage-ahp.netlify.app/` dans un nouvel onglet (ou une nouvelle fenêtre selon le navigateur).
+- [ ] La section **Applications Web** affiche OnStage, PdfToImage et SetLab avec leurs logos ; les boutons « Ouvrir l'application web » ouvrent respectivement `https://onstage-ahp.netlify.app/`, `https://pdftoimages.netlify.app/` et `https://setlab-saas.netlify.app/app` dans un nouvel onglet (ou une nouvelle fenêtre selon le navigateur).
 
 Arrêter : `Ctrl+C`.
 
@@ -122,7 +122,7 @@ Puis, manuellement (critères d'acceptation de la spec §12.4) :
   - [ ] le bouton devient **« Lancer »** et affiche **« Installé v1.2.0 »** (version de la release testée).
 - [ ] **Relancer** le launcher (`Ctrl+C` puis `npm run tauri dev`) : VaultDev reste « Lancer » (état lu du **registre**, pas de la mémoire).
 - [ ] Clic sur l'icône **GitHub** d'une carte : le navigateur ouvre le bon dépôt.
-- [ ] Les deux sections **Logiciels** et **Applications Web** sont visibles, séparées par un filet ; le clic sur « Ouvrir l'application web » de OnStage ouvre le navigateur par défaut ; l'icône GitHub ouvre `https://github.com/DjoAHP/OnStage`.
+- [ ] Les deux sections **Logiciels** et **Applications Web** sont visibles, séparées par un filet ; le clic sur « Ouvrir l'application web » de OnStage, PdfToImage ou SetLab ouvre le navigateur par défaut ; les icônes GitHub ouvrent `https://github.com/DjoAHP/OnStage`, `https://github.com/DjoAHP/pdf-to-images-app` et `https://github.com/DjoAHP/setlab-saas`.
 - [ ] **Paramètres** : changer le dossier, fermer, relancer → le dossier est **persisté**.
 - [ ] **Hors-ligne** : couper le Wi-Fi puis relancer → **bannière d'erreur**, et une app **déjà installée** reste lançable avec le cache.
 

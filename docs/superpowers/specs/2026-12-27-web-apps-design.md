@@ -14,8 +14,10 @@ logique de téléchargement, d'installation, de version ni de lancement d'exécu
 Le seul bouton est **« Ouvrir l'application web »**, qui ouvre l'URL dans le navigateur
 par défaut.
 
-Première application : **OnStage** (`https://onstage-ahp.netlify.app/`, dépôt
-`DjoAHP/OnStage`).
+Applications initiales : **OnStage** (`https://onstage-ahp.netlify.app/`, dépôt
+`DjoAHP/OnStage`), **PdfToImage** (`https://pdftoimages.netlify.app/`, dépôt
+`DjoAHP/pdf-to-images-app`) et **SetLab** (`https://setlab-saas.netlify.app/app`,
+dépôt `DjoAHP/setlab-saas`).
 
 ## 2. Décisions de conception
 
@@ -38,11 +40,30 @@ Première application : **OnStage** (`https://onstage-ahp.netlify.app/`, dépôt
     "description": "Gestion des concerts d'un musicien : agenda en timeline verticale, design glassmorphism sombre et animations fluides.",
     "repo": "DjoAHP/OnStage",
     "url": "https://onstage-ahp.netlify.app/"
+  },
+  {
+    "slug": "pdftoimage",
+    "namePrefix": "Pdf",
+    "nameSuffix": "ToImage",
+    "description": "Convertisseur PDF vers images JPG : glissez-déposez vos PDF, chaque page est rendue en haute qualité puis téléchargeable en ZIP.",
+    "descriptionLong": "Convertisseur PDF vers images JPG en ligne : glissez-déposez vos fichiers PDF, chaque page est rendue en haute qualité (zoom 3x). Téléchargez les images individuellement, par dossier ZIP ou tout en un seul ZIP, avec suivi de progression en temps réel.",
+    "repo": "DjoAHP/pdf-to-images-app",
+    "url": "https://pdftoimages.netlify.app/"
+  },
+  {
+    "slug": "setlab",
+    "namePrefix": "Set",
+    "nameSuffix": "Lab",
+    "description": "Setlist et chronomètre pour musiciens : créez vos listes de morceaux, mesurez chaque titre et imprimez un document A4 prêt pour la scène.",
+    "descriptionLong": "Setlab est un SaaS pour musiciens live : créez vos setlists, chronométrez chaque morceau en répétition et obtenez un document A4 imprimable prêt pour la scène, avec alerte si le set dépasse le temps imparti. Synchronisation cloud, PWA installable et export/import de setlists.",
+    "repo": "DjoAHP/setlab-saas",
+    "url": "https://setlab-saas.netlify.app/app"
   }
 ]
 ```
 
-- `descriptionLong` est **optionnel** (absent pour OnStage → pas d'infobulle).
+- `descriptionLong` est **optionnel** (absent pour OnStage → pas d'infobulle ;
+  présent pour PdfToImage et SetLab).
 - Le champ `webApps` est optionnel à la lecture (`#[serde(default)]`) : un manifeste
   sans apps web reste valide.
 - L'icône n'est pas dans le manifeste : elle est associée au `slug` côté front
@@ -83,10 +104,10 @@ Première application : **OnStage** (`https://onstage-ahp.netlify.app/`, dépôt
 
 ### Types et services
 
-- `types/launcher.ts` : `WEB_SLUGS = ["onstage"] as const`, `WebSlug`,
+- `types/launcher.ts` : `WEB_SLUGS = ["onstage", "pdftoimage", "setlab"] as const`, `WebSlug`,
   `WebAppInfo` (`slug`, `namePrefix`, `nameSuffix`, `description`,
   `descriptionLong?`, `repoUrl`, `url`), `Catalog.webApps: WebAppInfo[]`.
-- `assets/logos/` : `OnStage.png` renommé `onstage.png` ; `WEB_LOGOS:
+- `assets/logos/` : `onstage.png`, `pdftoimage.svg`, `setlab.svg` ; `WEB_LOGOS:
   Record<WebSlug, string>` dans `assets/logos/index.ts`.
 - `services/mock.ts` : construit `webApps` depuis le même `apps.json` ;
   `mockOpenWebApp(slug)` fait `window.open(url, "_blank", "noopener,noreferrer")`;
@@ -129,8 +150,8 @@ Applications Web
 
 ## 6. Tests
 
-- Rust (`manifest.rs`) : `apps.len() == 4`, `web_apps.len() == 1`, slug
-  `onstage`, URL OnStage ; rejet URL sans schéma / avec espace, repo sans `/`,
+- Rust (`manifest.rs`) : `apps.len() == 4`, `web_apps.len() == 3`, slugs
+  `onstage`, `pdftoimage`, `setlab` et leurs URL ; rejet URL sans schéma / avec espace, repo sans `/`,
   slug dupliqué dans `webApps`, collision de slug entre `apps` et `webApps`.
 - TS :
   - `WebAppCard.test.tsx` : nom, description, bouton « Ouvrir l'application web »

@@ -10,7 +10,7 @@ export const APP_SLUGS = ["screencapt", "vaultdev", "tonelab", "logassist"] as c
 export type AppSlug = (typeof APP_SLUGS)[number];
 
 /** Source de vérité unique des slugs d'applications web (alignée sur apps.json). */
-export const WEB_SLUGS = ["onstage"] as const;
+export const WEB_SLUGS = ["onstage", "pdftoimage", "setlab"] as const;
 
 export type WebSlug = (typeof WEB_SLUGS)[number];
 

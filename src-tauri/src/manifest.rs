@@ -213,9 +213,19 @@ mod tests {
         assert_eq!(manifest.apps[2].repo, "DjoAHP/tone-lab-electron");
         assert_eq!(manifest.apps[3].slug, "logassist");
         assert_eq!(manifest.apps[3].repo, "DjoAHP/LogAssist");
-        assert_eq!(manifest.web_apps.len(), 1);
+        assert_eq!(manifest.web_apps.len(), 3);
         assert_eq!(manifest.web_apps[0].slug, "onstage");
         assert_eq!(manifest.web_apps[0].url, "https://onstage-ahp.netlify.app/");
+        assert_eq!(manifest.web_apps[1].slug, "pdftoimage");
+        assert_eq!(
+            manifest.web_apps[1].url,
+            "https://pdftoimages.netlify.app/"
+        );
+        assert_eq!(manifest.web_apps[2].slug, "setlab");
+        assert_eq!(
+            manifest.web_apps[2].url,
+            "https://setlab-saas.netlify.app/app"
+        );
     }
 
     #[test]
